@@ -6,3 +6,7 @@ plugins/**/rules/**/*.md
 skills/
 agents/
 rules/
+
+# design-palette: the generator copy must stay byte-identical to the plugin's; generated tokens are never hand-formatted.
+packages/styles/scripts/palette.ts
+packages/styles/theme/generated/

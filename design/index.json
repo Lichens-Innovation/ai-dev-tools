@@ -1,0 +1,43 @@
+{
+  "pages": [
+    {
+      "kind": "component",
+      "name": "footer",
+      "title": "Footer",
+      "reference": "components/footer.html",
+      "proposal": "proposals/footer.html",
+      "storyId": "layout-footer--default",
+      "states": [
+        "Default"
+      ],
+      "sourceHash": "f60d38ac81af97fb3fe43ee7271f20cbe98d897af9aa5db4ad00999b52e0b110",
+      "referenceHash": "18d6ac05a020eb41ac4f59f27d7be647a048f49003f047c6bcf1e874aa9faffa"
+    },
+    {
+      "kind": "component",
+      "name": "header",
+      "title": "Header",
+      "reference": "components/header.html",
+      "proposal": "proposals/header.html",
+      "storyId": "layout-header--default",
+      "states": [
+        "Default"
+      ],
+      "sourceHash": "2e40c408a43b4c373a72eb351224c51a20ef73203c4f19108d04c1e5fe22586d",
+      "referenceHash": "b249e357a2f104109678f7b095a346c5f1b85d8979fbae829456230d205461b1"
+    },
+    {
+      "kind": "component",
+      "name": "sidebar",
+      "title": "Sidebar",
+      "reference": "components/sidebar.html",
+      "proposal": "proposals/sidebar.html",
+      "storyId": "layout-sidebar--open",
+      "states": [
+        "Default"
+      ],
+      "sourceHash": "123125c3bd75e022a4253d437f60a7d0f72b6737457f9f72c854bc91f4061607",
+      "referenceHash": "725e828de2ff1ce25d4c7dca320fa6f1eb34bcf88a0ba085adccb6750b6fe580"
+    }
+  ]
+}

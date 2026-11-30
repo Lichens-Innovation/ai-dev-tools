@@ -1,0 +1,58 @@
+{
+  "backend": "local",
+  "reconcileRule": "canonical-wins",
+  "studio": { "port": 3010 },
+  "pluginVersion": "2.2.2",
+  "palette": {
+    "localPath": "packages/styles/theme/theme.inputs.css",
+    "outputs": {
+      "web": "packages/styles/theme/generated/theme.css",
+      "scheme": "packages/styles/theme/generated/scheme.css",
+      "mobile": "packages/styles/theme/generated/tailwind.css",
+      "json": "packages/styles/theme/generated/palette.json",
+      "sass": "packages/styles/theme/generated/_tokens.scss"
+    },
+    "script": "packages/styles/scripts/palette.ts",
+    "namespace": "lichens",
+    "designPath": null,
+    "status": "wip",
+    "lastImplementedHash": "65741790500d3d1a07f08e6ea7212681b927021220a8c66b6f4d2a90add057a3"
+  },
+  "storybooks": {
+    "default": {
+      "dir": "apps/help-server",
+      "url": "http://localhost:6006",
+      "mcpServer": "storybook",
+      "runCommand": "pnpm --filter helper-server storybook"
+    }
+  },
+  "components": [
+    {
+      "name": "Header",
+      "localPath": "apps/help-server/src/components/Header.tsx",
+      "storyId": "layout-header--default",
+      "designPath": "design/components/header.html",
+      "proposalPath": "design/proposals/header.html",
+      "status": "wip",
+      "lastImplementedHash": null
+    },
+    {
+      "name": "Footer",
+      "localPath": "apps/help-server/src/components/Footer.tsx",
+      "storyId": "layout-footer--default",
+      "designPath": "design/components/footer.html",
+      "proposalPath": "design/proposals/footer.html",
+      "status": "wip",
+      "lastImplementedHash": null
+    },
+    {
+      "name": "Sidebar",
+      "localPath": "apps/help-server/src/components/Sidebar.tsx",
+      "storyId": "layout-sidebar--open",
+      "designPath": "design/components/sidebar.html",
+      "proposalPath": "design/proposals/sidebar.html",
+      "status": "wip",
+      "lastImplementedHash": null
+    }
+  ]
+}
