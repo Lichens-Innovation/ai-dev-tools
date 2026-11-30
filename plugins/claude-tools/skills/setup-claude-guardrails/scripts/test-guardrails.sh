@@ -301,7 +301,7 @@ RO="$HOME/.guardrails-test-ro"
 ABS="$HOME/.guardrails-test-abs"
 RW="$HOME/.guardrails-test-rw"
 mkdir -p "$GRANT/.claude" "$GRANT_OFF/.claude"
-FS='"filesystem": { "allowRead": ["~/.guardrails-test-ro", "'"$ABS"'"], "allowWrite": ["~/.guardrails-test-rw"], "denyRead": ["~/.guardrails-test-ro/secret"] }'
+FS='"filesystem": { "allowRead": ["~/.guardrails-test-ro", "'"$ABS"'"], "allowWrite": ["~/.guardrails-test-rw", "~/.guardrails-test-main/.git/worktrees/task-1", "~/.guardrails-test-main/.git/objects", "~/.guardrails-test-main/.git/refs/heads/task-1", "~/.guardrails-test-main/.git/logs/refs/heads/task-1"], "denyRead": ["~/.guardrails-test-ro/secret"], "denyWrite": ["~/.guardrails-test-main/.git/worktrees/task-1/config.worktree", "~/.guardrails-test-main/.git/worktrees/task-1/gitdir", "~/.guardrails-test-main/.git/worktrees/task-1/commondir"] }'
 echo '{ "sandbox": { "enabled": true, '"$FS"' } }' > "$GRANT/.claude/settings.local.json"
 echo '{ "sandbox": { "enabled": false, '"$FS"' } }' > "$GRANT_OFF/.claude/settings.local.json"
 gr() { CLAUDE_PROJECT_DIR="$GRANT" check "$1" "$2" "$3" "$GRANT"; }
@@ -332,6 +332,21 @@ gr deny  Edit  '{"file_path":"'"$RW"'/x"}'
 gr deny  Bash  '{"command":"cat ~/.guardrails-test-ro/secret/key"}'
 gr deny  Read  '{"file_path":"'"$RO"'/secret/key"}'
 gr deny  Bash  '{"command":"ls ~/.guardrails-test-ro-sibling"}'
+# Task-worktree git grant (Maestro workers): own worktree admin dir, objects and own branch ref only.
+GM="~/.guardrails-test-main/.git"
+gr allow Bash  '{"command":"touch '"$GM"'/worktrees/task-1/index.lock"}'
+gr allow Bash  '{"command":"echo x > '"$GM"'/worktrees/task-1/HEAD"}'
+gr allow Bash  '{"command":"touch '"$GM"'/objects/ab/cdef"}'
+gr allow Bash  '{"command":"echo x > '"$GM"'/refs/heads/task-1"}'
+gr deny  Bash  '{"command":"touch '"$GM"'/worktrees/task-2/index.lock"}'
+gr deny  Bash  '{"command":"echo x > '"$GM"'/refs/heads/main"}'
+gr deny  Bash  '{"command":"echo x > '"$GM"'/refs/heads/task-2"}'
+gr deny  Bash  '{"command":"echo x > '"$GM"'/hooks/pre-commit"}'
+gr deny  Bash  '{"command":"echo x >> '"$GM"'/config"}'
+gr deny  Bash  '{"command":"echo x > '"$GM"'/worktrees/task-1/config.worktree"}'
+gr deny  Bash  '{"command":"echo x > '"$GM"'/worktrees/task-1/gitdir"}'
+gr deny  Bash  '{"command":"echo x > '"$GM"'/worktrees/task-1/commondir"}'
+gr deny  Write '{"file_path":"'"$HOME"'/.guardrails-test-main/.git/worktrees/task-1/HEAD"}'
 CLAUDE_PROJECT_DIR="$GRANT_OFF" check deny Bash '{"command":"ls ~/.guardrails-test-ro"}' "$GRANT_OFF"
 CLAUDE_PROJECT_DIR="$GRANT_OFF" check deny Read '{"file_path":"'"$RO"'/a.txt"}' "$GRANT_OFF"
 # grant_message <tool> <tool_input JSON> <expected text...>: the deny message names the settings that would allow it.
