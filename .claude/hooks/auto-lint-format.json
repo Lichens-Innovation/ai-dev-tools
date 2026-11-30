@@ -1,0 +1,18 @@
+{
+  "rules": [
+    {
+      "match": ["apps/help-server/**/*.ts", "apps/help-server/**/*.tsx"],
+      "cwd": "apps/help-server",
+      "commands": ["node_modules/.bin/prettier --write {file}", "node_modules/.bin/eslint {file}"]
+    },
+    {
+      "match": ["apps/design-studio/**/*.ts", "apps/design-studio/**/*.tsx"],
+      "cwd": "apps/design-studio",
+      "commands": ["node_modules/.bin/prettier --write {file}", "node_modules/.bin/eslint {file}"]
+    },
+    {
+      "match": ["*.md"],
+      "commands": ["node_modules/.bin/prettier --write {file}"]
+    }
+  ]
+}
