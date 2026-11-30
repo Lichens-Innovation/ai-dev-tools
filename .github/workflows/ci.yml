@@ -47,5 +47,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # help-server's Storybook tests run the stories in headless Chromium.
+      - name: Install Playwright browser
+        run: pnpm --filter helper-server exec playwright install --with-deps chromium
+
       - name: Test
         run: pnpm test

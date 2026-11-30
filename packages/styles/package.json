@@ -2,8 +2,16 @@
   "name": "@repo/styles",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "palette": "node scripts/palette.ts theme/theme.inputs.css --theme theme/generated/theme.css --scheme theme/generated/scheme.css --mobile theme/generated/tailwind.css --json theme/generated/palette.json --sass theme/generated/_tokens.scss --namespace lichens"
+  },
   "exports": {
-    "./shared-styles.css": "./shared-styles.css"
+    "./shared-styles.css": "./shared-styles.css",
+    "./theme/*": "./theme/generated/*"
   },
   "dependencies": {
     "@tailwindcss/typography": "0.5.20",
