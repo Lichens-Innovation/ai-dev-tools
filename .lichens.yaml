@@ -1,0 +1,8 @@
+analysis:
+  secrets:
+    ignore:
+      # Fake JWT used as a fixture in the anonymize test (header {"alg":"HS256"},
+      # payload {"sub":"1234567890"}). Found in test-capture.sh, formerly under
+      # plugins/design/skills/design-loop/ and now under
+      # plugins/design-studio/skills/implement-design/, plus the synced root copy.
+      - 7c5b0229189828de2e99ca33b64d64b3430252dcfbf4b55a344f5cfdb1d1f1b1
