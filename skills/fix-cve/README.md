@@ -13,16 +13,22 @@ It ends with one commit and the list of manual checks to do before merging; you 
 
 It pairs with the `automerge-routine` Renovate preset: what passes CI merges by itself, and what needs you comes through this skill.
 
+## Secret scan findings
+
+Paste the scanner's lines (`<type> <path> <line> <commit> <date> <author> <sha256>`) instead of a report URL, e.g. `/fix-cve` followed by the findings. For each secret it checks the SHA-256 against the string in git history, decides whether it is a test fixture, a revoked key or something live, and shows one table with a recommendation: ignore, rotate, or ask. The ones you approve as false positives go in `.lichens.yaml` under `analysis.secrets.ignore`, one commented hash each. A secret that may be live is never ignored: it is flagged for rotation. Details in `references/secrets.md`.
+
 ## Files
 
 | File | Role |
 | ---- | ---- |
 | `SKILL.md` | Report sections, classification table, fix and verification steps |
+| `references/secrets.md` | Secret scan findings: verify, classify, ignore in `.lichens.yaml` |
 
 ## Writes, in the repo
 
 - `package.json` files, `pnpm-workspace.yaml` (`overrides`, `minimumReleaseAgeExclude`), and `pnpm-lock.yaml` through your `pnpm install`.
 - `.github/dependency-report-ignore.yml`: what you chose to ignore, read by the next report.
+- `.lichens.yaml`: the secret scan findings you approved as false positives (hash plus a comment).
 - `renovate.json`: a `packageRules` entry for a version to hold (types capped at the runtime's major, a plugin waiting for its host's major).
 
 On GitHub: merges or closes the Renovate PRs whose rows you approved (`gh pr merge`, `gh pr close`).

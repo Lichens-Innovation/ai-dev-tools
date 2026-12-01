@@ -1,7 +1,7 @@
 ---
 name: fix-cve
-description: "Works through a weekly dependency report issue: fixes the easy CVE and pnpm override items, recommends a decision for each waiting Renovate PR and other item in one table, acts on the user's answer, and records the ones to ignore. Use when the user runs /fix-cve, asks to fix the weekly dependency report, to clear its pnpm audit findings, or to review the waiting Renovate PRs."
-argument-hint: "[report issue URL]"
+description: "Works through a weekly dependency report issue: fixes the easy CVE and pnpm override items, recommends a decision for each waiting Renovate PR and other item in one table, acts on the user's answer, and records the ones to ignore. Also triages a pasted list of secret scan findings (fixture or real) and records the false positives in .lichens.yaml. Use when the user runs /fix-cve, asks to fix the weekly dependency report, to clear its pnpm audit findings, to review the waiting Renovate PRs, or hands over secret scan findings to check or ignore."
+argument-hint: "[report issue URL | secret scan findings]"
 ---
 
 # Fix CVE
@@ -14,6 +14,8 @@ Turns one **Weekly dependency report** issue (made by `.github/scripts/dependenc
 It ends with a commit and hands over to `/git:create-pr`.
 
 One command per call, never `cd`. Commands below run from the repo root.
+
+**Secret scan findings.** If the arguments or the request hold scanner lines (`<type> <path> <line> <commit> <date> <author> <sha256>`) instead of a report URL, read `references/secrets.md` and follow it: it verifies each secret, tells a test fixture from a live secret, and writes the approved false positives to `.lichens.yaml`. With findings only, skip steps 1, 3 to 6 and 7's report re-run (do step 2's branch and step 7's commit). With a report too, do the report first, then add the secrets table to the step 6 table and put the `.lichens.yaml` change in the same commit.
 
 ## 1. Read the report
 
@@ -164,5 +166,6 @@ Never add an entry the user did not approve, and never write a vague reason ("la
 - Close the report issue (the next report run does it), or push to Renovate's branches.
 - Merge or close a Renovate PR whose row the user didn't approve, or close a group PR (it comes back: use a Renovate rule). Merge the `fix/deps-…` PR.
 - Ignore an item without the user's explicit choice, or with no reason and expiry date.
+- Ignore a secret that may be live, or print a secret's value in a table, a commit or a PR.
 - Run `pnpm update` or refresh the whole lockfile: only the reported items change.
 - Edit `dependency-report.cjs` or the workflow: those are copies of the renovate-runner template.
