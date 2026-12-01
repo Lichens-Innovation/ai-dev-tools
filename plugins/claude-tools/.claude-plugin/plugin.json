@@ -1,6 +1,6 @@
 {
   "name": "claude-tools",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "General-purpose tools and skills for Claude Code",
   "author": {
     "name": "Samuel Daigle",

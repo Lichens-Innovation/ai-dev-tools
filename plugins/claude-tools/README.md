@@ -36,7 +36,9 @@ belong to a specific stack (CI, React, etc.) but are broadly useful across proje
   Claude CVE gate rejected, Renovate PRs waiting for you, pnpm overrides to remove, `pnpm audit`
   findings): fixes the easy items, recommends a decision for each of the others in one table
   (merging or closing a Renovate PR only once you approve its row), and records the ones you
-  ignore, with a reason and an expiry date, in `.github/dependency-report-ignore.yml`.
+  ignore, with a reason and an expiry date, in `.github/dependency-report-ignore.yml`. It also takes
+  a pasted list of secret scan findings, tells test fixtures from live secrets, and records the
+  false positives in `.lichens.yaml`.
 - **setup-dependency-automation** — audits a pnpm repo of the Lichens-Innovation org and opts it in to
   the Claude CVE gate, the weekly dependency report and the `automerge-routine` Renovate preset: a
   workflows PR first, then, once it is merged and the `CLAUDE_CODE_OAUTH_TOKEN` secret is set, a
@@ -64,7 +66,7 @@ claude plugin install claude-tools@lichens-ai-dev-tools
 - `/setup-claude-guardrails` — install the scope and `.env` guardrails in the current project, pick allow rules for its verification commands, and optionally let an exact Electron launch command run outside the sandbox for GUI app testing.
 - `/setup-claude-just-usage` — make Claude use the repo's `just` recipes, per justfile level.
 - `/setup-claude-auto-lint-format` — lint and format every file Claude edits, reporting only problems.
-- `/fix-cve [report issue URL]` — fix this week's dependency report on a branch and walk through the waiting Renovate PRs, deciding the hard items with you.
+- `/fix-cve [report issue URL | secret scan findings]` — fix this week's dependency report on a branch and walk through the waiting Renovate PRs, deciding the hard items with you; or paste secret scan findings to check them and ignore the false positives.
 - `/setup-dependency-automation [repo path]` — make a repo handle Renovate PRs like ai-dev-tools: CVE gate, weekly report, auto-merge of routine updates.
 - `/super-help` — ask a question about the Claude Code AI Dev Tools ecosystem.
 - `/help-server` — start the help server and open its dashboard in the browser.
