@@ -8,7 +8,8 @@ belong to a specific stack (CI, React, etc.) but are broadly useful across proje
 - **claude-tools-manager** — sets up a project with the setups below: detects which are
   missing, outdated or worth re-running (installed scripts compared with the plugin's, plus the
   version each setup records in `.claude/claude-tools.json`), runs the chosen ones in order
-  (claude-light, auto-lint-format, just-usage, guardrails last), then suggests other
+  (claude-light, auto-lint-format, just-usage, guardrails last; auto-lint-format and just-usage
+  can be installed committed or ignored/personal), then suggests other
   `lichens-ai-dev-tools` plugins that match the project's dependencies, with the `!` commands to
   install them.
 - **claude-light** — applies a lightweight local Claude Code configuration
