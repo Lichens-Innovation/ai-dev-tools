@@ -19,14 +19,15 @@ One command per call, never `cd`. Commands below run from the repo root.
 
 ## 1. Read the report
 
-- With a URL: `gh issue view <url> --json number,title,body,url`.
-- Without one: `gh issue list --state open --search '"Weekly dependency report" in:title' --json number,title,url`, keep the exact title match.
+- With a URL: `gh issue view <url> --json number,title,body,url,updatedAt`.
+- Without one: `gh issue list --state open --search '"Weekly dependency report" in:title' --json number,title,url,updatedAt`, keep the exact title match.
 - None open: check the repo is set up before saying "nothing to fix":
   - `.github/workflows/dependency-report.yml` and `.github/scripts/dependency-report.cjs` exist;
   - `renovate.json` extends the `claude-cve-gate` and `automerge-routine` presets: `local>Lichens-Innovation/lichens-dependency-scan//renovate-presets/<name>`, or the older `local>Lichens-Innovation/renovate-runner:<name>`.
 
-  If something is missing, list it and suggest `/setup-dependency-automation`, then stop. If all of it is there, say "nothing to fix" and stop: the report closes its issue when nothing is left.
+  If something is missing, list it and suggest `/setup-dependency-automation`, then stop. If all of it is there, there is no report to work through: the issue closes itself when nothing is left, and it only comes back when the workflow runs again (weekly), so it can be stale or missing. Say so and suggest refreshing it with `gh workflow run dependency-report.yml` (it opens the issue again if findings remain), then re-running `/fix-cve` once the run is done (`gh run list --workflow dependency-report.yml --limit 1`). Offer to run it for the user, and run it only after they agree. A quick local preview that opens nothing: `node .github/scripts/dependency-report.cjs --no-prs`. Then stop.
 - With a report but no presets: work through it, and mention `/setup-dependency-automation` once in the summary.
+- Stale report: compare `updatedAt` with today. If the issue was last updated on an earlier day, say so and offer to refresh it first with `gh workflow run dependency-report.yml` (if the repo has the workflow). Run it only after the user agrees, wait for the run to finish (`gh run list --workflow dependency-report.yml --limit 1`), then read the issue again. If the run closed it, there is nothing left to fix: say so and stop. If the user declines, work from the old report and re-check it as below.
 - The report is a snapshot from its last run. Re-check it now:
   - Overrides and audit: `node .github/scripts/dependency-report.cjs --no-prs`. `yaml@2 not found` (or `semver@7`) means the repo doesn't install them: set `REPORT_DEPS_DIR` to an **absolute** directory whose `node_modules` has them, e.g. a `node_modules/.pnpm/yaml@2.x.y` folder of another pnpm repo (`find .. -maxdepth 4 -type d -name 'yaml@2.*' -path '*node_modules/.pnpm*'`).
   - Each listed PR: `gh pr view <n> --json state,statusCheckRollup`.
