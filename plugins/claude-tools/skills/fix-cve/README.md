@@ -1,6 +1,6 @@
 # fix-cve
 
-Works through the **Weekly dependency report** issue that the opt-in dependency-report workflow keeps in a pnpm repo (template and docs: `docs/dependency-report.md` in Lichens-Innovation/renovate-runner). Run with `/fix-cve <issue URL>`, or `/fix-cve` alone to find the open report in the current repo.
+Works through the **Weekly dependency report** issue that the opt-in dependency-report workflow keeps in a pnpm repo (template and docs: `docs/dependency-report.md` in Lichens-Innovation/renovate-runner). Run with `/fix-cve <issue URL>`, or `/fix-cve` alone to find the open report in the current repo. When no report is open (it closes itself when nothing is left, and only comes back on the next weekly run), it suggests `gh workflow run dependency-report.yml` to refresh it, offers to run it, and asks you to re-run `/fix-cve` once the run is done. When a report is open but was last updated before today, it offers the same refresh first, and runs it only if you agree.
 
 It fixes the easy items in one batch (removable overrides, same-major bumps, dev tooling, stale ignore entries), then researches the others and shows one table with its recommendation for each, the reason and the manual checks:
 
