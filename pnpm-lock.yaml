@@ -333,8 +333,8 @@ importers:
         specifier: 19.3.1
         version: 19.3.1(react@19.3.1)
       react-highlight-words:
-        specifier: 0.21.1
-        version: 0.21.1(react@19.3.1)
+        specifier: 1.0.0
+        version: 1.0.0(react@19.3.1)
       react-markdown:
         specifier: 10.1.0
         version: 10.1.0(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0)
@@ -3848,8 +3848,8 @@ packages:
   hast-util-whitespace@3.0.0:
     resolution: {integrity: sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw==}
 
-  highlight-words-core@1.2.3:
-    resolution: {integrity: sha512-m1O9HW3/GNHxzSIXWw1wCNXXsgLlxrP0OI6+ycGUhiUHkikqW3OrwVHz+lxeNBe5yqLESdIcj8PowHQ2zLvUvQ==}
+  highlight-words-core@2.0.0:
+    resolution: {integrity: sha512-dKFj8EZQ8yvU9b/88WGZGwsFC0wmKk5wEVOL4D4POzASma8Gct9LvWax6gPpIzBIF+z8N0si3t1mxyYxOHmjhw==}
 
   highlight.js@11.12.0:
     resolution: {integrity: sha512-nbfWpyRMcMrPMmDwJB+dhX/eiaPKtc2RB+0QZskqJ3WjRA/FDS0e9hZrx8EC/lbEv8gXy98FcDbNa/dspAaJMg==}
@@ -4653,10 +4653,10 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-highlight-words@0.21.1:
-    resolution: {integrity: sha512-n3xD3Tp1dX+KYyDsReU+2yHdOgGEZ2jYyeEsGW3lTV4OpVgLapvLXH2PFzPyX81yc0pktAmiD+qucVAk6tVjFw==}
+  react-highlight-words@1.0.0:
+    resolution: {integrity: sha512-783Dim5Q6X51x4yGlU2+XDr5L3r9P+3iI1zuRx4khbjqNOZObUoGOtZ5V7UdN8zrpz/IUo+cAdSoYJu4Y0Vo1w==}
     peerDependencies:
-      react: ^0.14.0 || ^15.0.0 || ^16.0.0-0 || ^17.0.0-0 || ^18.0.0-0 || ^19.0.0-0
+      react: ^16.3.0 || ^17.0.0-0 || ^18.0.0-0 || ^19.0.0-0
 
   react-is@17.0.2:
     resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
@@ -8801,7 +8801,7 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.4
 
-  highlight-words-core@1.2.3: {}
+  highlight-words-core@2.0.0: {}
 
   highlight.js@11.12.0: {}
 
@@ -9800,9 +9800,9 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-highlight-words@0.21.1(react@19.3.1):
+  react-highlight-words@1.0.0(react@19.3.1):
     dependencies:
-      highlight-words-core: 1.2.3
+      highlight-words-core: 2.0.0
       react: 19.3.1
 
   react-is@17.0.2: {}
