@@ -16,6 +16,12 @@
       "matchManagers": ["github-actions"],
       "matchDepNames": ["node"],
       "allowedVersions": "<25"
+    },
+    {
+      "description": "Hold TypeScript on 6.x: typescript-eslint 8.72.2 declares typescript <6.1.0. Lift once typescript-eslint supports TypeScript 7.",
+      "matchPackageNames": ["typescript"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
