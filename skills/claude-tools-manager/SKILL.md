@@ -39,9 +39,11 @@ Why this order: auto-lint-format can add just recipes and then asks for a just-u
 
    A hook script that differs may hold the user's own edits: say so, and remember the setup skill shows the diff and asks before overwriting.
 
-4. **Ask** with one `AskUserQuestion`, `multiSelect: true`: one option per missing, outdated or re-run-recommended setup, labelled with the skill and status, the description saying what it installs (one line from the skill's frontmatter). Pre-recommend missing and outdated ones. Everything up to date: say so and go to step 6.
+4. **Ask** with one `AskUserQuestion` call:
+   - Setups (`multiSelect: true`): one option per missing, outdated or re-run-recommended setup, labelled with the skill and status, the description saying what it installs (one line from the skill's frontmatter). Pre-recommend missing and outdated ones. Everything up to date: say so and go to step 6.
+   - Only if `setup-claude-auto-lint-format` or `setup-claude-just-usage` is chosen: "Install them committed (shared with the team) or ignored (personal)?" `claude-light` and `setup-claude-guardrails` are always ignored, so they are not asked. Committed is the default for the two others and is recommended when the team uses the same linter or justfile; ignored suits a repo you don't own or a setup nobody else asked for. See "Ignored install" below.
 
-5. **Run the chosen setups in table order**, one at a time: Read its `SKILL.md`, follow it to its end (its own questions, writes, verification), then before the next one:
+5. **Run the chosen setups in table order**, one at a time: Read its `SKILL.md`, follow it to its end (its own questions, writes, verification), applying "Ignored install" when chosen, then before the next one:
    - Record it: merge `"<skill>": "<plugin version>"` into `.claude/claude-tools.json` (2-space indentation). The setup skill normally does this as its last step; write it here if it didn't.
    - Give a one-line result. If a setup stopped (a prerequisite missing, the user declined), record nothing for it, say why and carry on with the next.
    - Don't repeat the per-setup "restart Claude Code" advice: say it once in step 7.
@@ -70,6 +72,17 @@ Why this order: auto-lint-format can add just recipes and then asks for a just-u
    Plugins load at session start: a restart is needed before their skills appear.
 
 7. **Report** a table: each setup with its status before and after, plus skipped ones and why; the plugin commands handed over. Then: restart Claude Code (hooks, sandbox and plugins load at session start), and re-run `/claude-tools-manager` after a claude-tools update, a fresh clone, or a new `git worktree add`.
+
+## Ignored install
+
+Answers the setup skill's own "where to register" question, so don't ask it again. Nothing reaches the repo's history; only this checkout (and its worktrees) gets the setup. For `setup-claude-auto-lint-format` and `setup-claude-just-usage`:
+
+- Register the hook in `<root>/.claude/settings.local.json` (never `settings.json`), merged as the skill says.
+- Add every file the skill writes to the shared `.git/info/exclude` (under `--git-common-dir`) unless listed: `.claude/hooks/auto-lint-format.{mjs,json}` and `.claude/rules/auto-lint-format.md`; `.claude/hooks/use-just-commands.mjs`, plus each level's `<level>/.claude/hooks/use-just-commands.json` and `<level>/.claude/rules/use-just-commands.md`. Then `git check-ignore -q` each one; a failure means it is already tracked (excluding does nothing for a tracked file): say so and leave it.
+- Append the same paths and `.claude/settings.local.json` to `<root>/.worktreeinclude` (as `setup-claude-guardrails` step 6 does, creating it and excluding it if absent), so new worktrees get the setup.
+- Never edit tracked files for it: a justfile gets no new recipes, so skip auto-lint-format's "per-file recipes" and just-usage's "missing pnpm recipes" and "quiet output" offers (say so) and call the tools directly. A tracked `.claude/rules/*.md` of the same name already there: show the diff and ask, as the skill does.
+
+Say in the report that teammates get nothing, and that the files live only in this clone.
 
 ## `.claude/claude-tools.json`
 
