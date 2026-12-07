@@ -1,6 +1,6 @@
 ---
 name: setup-dependency-automation
-description: "Audits a pnpm repo and opts it in to the Lichens dependency automation: Claude CVE gate, weekly dependency report and automerge-routine. Use when the user runs /setup-dependency-automation, asks to make a repo handle Renovate PRs like ai-dev-tools, or fix-cve finds a repo that isn't set up."
+description: "Opts a pnpm repo in to the Lichens dependency automation (CVE gate, weekly report, Renovate automerge). Use when a repo should handle Renovate PRs like ai-dev-tools, or fix-cve finds one not set up."
 argument-hint: "[repo path]"
 ---
 
