@@ -120,6 +120,7 @@ await until(() => b.out.length > 0)
 b.rpc({ method: 'notifications/initialized' })
 await wait(600)
 check('still answers initialize when idle', b.out[0].result.capabilities.experimental, { 'claude/channel': {} })
+check('sends no instructions when idle', b.out[0].result.instructions, undefined)
 check('idle on a Claude Design manifest', eventsHits, hitsBefore)
 b.child.kill()
 

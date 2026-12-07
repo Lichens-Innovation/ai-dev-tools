@@ -1,12 +1,8 @@
 ---
 name: designer
 description: >-
-  Designs pages in the local design studio: writes new versions of a component or screen
-  proposal through the studio MCP (from a brief, a refinement of a version, or a Make real
-  wireframe), using only the project's tokens and components, then screenshots each version in
-  both modes and at narrow width and fixes what fails the interface checks before returning.
-  Called by the design-in-studio and sketch-in-studio skills, with a brief they prepared; never
-  implements in the app.
+  Writes and checks new page versions in the local design studio. Only called by the
+  design-in-studio and sketch-in-studio skills, with their brief.
 skills:
   - better-layout
   - better-typography
