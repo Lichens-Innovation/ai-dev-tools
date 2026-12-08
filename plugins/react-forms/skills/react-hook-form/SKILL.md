@@ -1,7 +1,7 @@
 ---
 name: react-hook-form
 description: >
-  Guide for setting up react-hook-form with Zod validation in React. Use this skill whenever the user wants to create a form component, add form validation, wire up Zod schemas to a form, use react-hook-form's Controller, handle form submission, display field errors, or reset/pre-populate a form with existing data. Also use when the user asks how to integrate react-hook-form with a UI component library (Ant Design, MUI, shadcn, etc.) or how to type form values with TypeScript.
+  Builds React forms with react-hook-form and Zod. Use when creating a form, adding validation, wiring a UI library input through Controller, or handling submit, errors and default values.
 ---
 
 # React Hook Form + Zod
