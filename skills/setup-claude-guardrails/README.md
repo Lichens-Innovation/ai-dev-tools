@@ -61,6 +61,15 @@ Examples: a lone `/` (regex, heredoc, closing tag) is denied with "write it to a
 
 Add a new `FAILURE_HINTS` entry (and a case in `test-guardrails.sh`) when a mistake repeats.
 
+## Turning it off in a container
+
+When Claude Code runs in a container that is already the isolation (no host home, credentials or `~/.claude` mounted), the hook and the rule cost context and push Claude into needless `!` hand-offs. The container's launcher turns both off, with nothing to add per project or mount:
+
+- **Hook:** `CLAUDE_GUARDRAILS=off` in the session's environment (`docker run -e`, image `ENV`, or `env` in the image's managed settings). Every call is allowed and no failure hints are sent. Claude can't set it mid-session: a Bash `export` doesn't reach the hook, and writes to settings files ask.
+- **Rule:** `"claudeMdExcludes": ["**/.claude/rules/guardrails.md"]` in the image's `/etc/claude-code/managed-settings.json`. Patterns match absolute paths, so this one line covers every project.
+
+Deny rules in the project's settings still apply. Only set either switch where the container can't see the host's secrets: the guardrails are what keeps a host session out of them.
+
 ## Decided against (keep in mind for future reviews)
 
 - **Re-injecting the whole rule on every denial or failure:** noise. The hint carries only the relevant fix.
