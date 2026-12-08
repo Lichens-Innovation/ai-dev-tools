@@ -1,6 +1,6 @@
 ---
 name: create-pr
-description: "Creates or updates a pull request: commits pending work (via the commit skill), generates a semantic PR title and a description from the branch diff using the project's PR template, adds UI screenshots, pushes, and posts the PR with gh. Use when the user asks to create a PR, open a pull request, generate or update a PR description, or prepare a merge request. The user may include ticket IDs in the request (e.g. tickets: NN-123, TB-456) from the company tracking system; treat those as the related issue IDs for the PR. Takes an optional base branch to merge into (e.g. base: dev, or \"into main\"); when invoking it, pass the base and tickets as arguments."
+description: "Creates or updates a pull request: commits, writes the title and description from the diff and PR template, adds screenshots, pushes and posts with gh. Use when the user asks to create a PR or write a PR description. Pass any base branch and ticket IDs from the request as arguments."
 argument-hint: "[base: <branch>] [tickets: <ID>, ...]"
 ---
 
