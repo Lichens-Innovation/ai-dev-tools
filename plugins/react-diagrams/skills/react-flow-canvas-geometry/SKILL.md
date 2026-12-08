@@ -1,6 +1,6 @@
 ---
 name: react-flow-canvas-geometry
-description: "Compute React Flow (@xyflow) canvas geometry correctly — edge label anchors, bezier control points, handle coordinates, node bounds — so labels and edges land where you intend instead of on top of a node. Use when placing or offsetting edge labels, reimplementing getBezierPath maths outside the renderer (e.g. in a seed or layout package), bending an edge through a moved label, deciding where a node ends, or debugging an element that renders in the wrong place on the canvas."
+description: "Computes React Flow (@xyflow) canvas geometry: edge label anchors, bezier control points, handle coordinates, node bounds. Use when placing edge labels, reimplementing getBezierPath, or debugging something drawn in the wrong place on the canvas."
 ---
 
 # React Flow canvas geometry

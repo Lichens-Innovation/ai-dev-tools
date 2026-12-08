@@ -1,6 +1,6 @@
 ---
 name: refresh-design
-description: "The one skill for updating the design backend from the code: checks whether the references (Claude Design's synced components, or the local studio's captured pages) are behind their code, rebuilds stale screen mockups or re-captures them, offers screens that have no mockup yet, adds a named page or fixes a mockup that differs from the real page, and brings the project's copies of the plugin's files (palette.ts, and for Claude Design the proposal conventions, the navbar, the palette and Tailwind cards) up to a newer plugin version. Use when the user wants Claude Design or the local design studio refreshed or up to date before designing, after implement-design applied changes, after updating the design-studio plugin, or asks to add, mock, capture or fix a page or screen."
+description: "Updates the design backend (Claude Design or the local studio) from the code: stale references and mockups, missing screens, plugin file copies. Use when the user wants the design refreshed, after implement-design or a plugin update, or asks to add, mock, capture or fix a page or screen."
 ---
 
 # Refresh Design

@@ -58,7 +58,7 @@ export function createMcpServer({
     'list_pages',
     {
       description:
-        'List the design pages (components and screens): reference and proposal state, content hashes, alternate versions (b, c…), wireframes, and the width the page is laid out at.',
+        'List pages (components, screens) with their reference/proposal state, hashes, versions and wireframes.',
     },
     () => run(() => project.pages.list()),
   )
@@ -67,7 +67,7 @@ export function createMcpServer({
     'get_page',
     {
       description:
-        'Read a page. Returns { html, hash }; pass the hash back as baseHash when writing. A proposal has versions: "a" is the proposal itself (what implement-design implements), "b".."z" are alternates.',
+        'Read a page: { html, hash }. Version a is the proposal, b..z alternates.',
       inputSchema: {
         ...pageShape,
         variant: z.enum(['reference', 'proposal']).default('proposal'),
@@ -82,7 +82,7 @@ export function createMcpServer({
     'create_alternate',
     {
       description:
-        'Write a new alternate version of a page proposal (the full HTML), next to it with the next free letter (b, c…). When the page has no proposal yet, this writes the proposal itself (version a). Returns { version, hash }. The page may load only files under design/assets; start from get_page so the head and asset links stay right.',
+        'Write a new alternate version (next free letter; a if no proposal yet) of a page. Start from get_page; load only design/assets files. Returns { version, hash }.',
       inputSchema: {
         ...pageShape,
         html: z.string().describe('The complete HTML document'),
@@ -105,7 +105,7 @@ export function createMcpServer({
     'get_wireframe',
     {
       description:
-        'Read a wireframe compactly: the page version it was generated from (base), its shapes (type, position, size, text, color; a generated shape has the selector of its page element as source, where that element was as origin and what the user changed: moved, resized, retexted; parent is the container shape it was generated in) and removed: the selectors of generated elements the user deleted. Shapes without a source were drawn by the user. Positions are page pixels.',
+        'Read a wireframe compactly: base version, shapes (source selector and changes for generated ones; none for user-drawn) and removed selectors. Positions in page pixels.',
       inputSchema: {
         ...pageShape,
         wireframe: z.string().describe('The wireframe name, kebab-case'),
@@ -124,8 +124,7 @@ export function createMcpServer({
   server.registerTool(
     'create_proposal',
     {
-      description:
-        'Create the editable proposal of a page as a copy of its reference. Fails if one exists.',
+      description: 'Create a page proposal as a copy of its reference.',
       inputSchema: pageShape,
     },
     ({ kind, name }) => run(() => project.pages.createProposal({ kind, name })),
@@ -135,7 +134,7 @@ export function createMcpServer({
     'write_page',
     {
       description:
-        'Write the full HTML of an existing page proposal version (default a, the proposal). References are read only and refused. baseHash is the hash from get_page or the last write; a stale one fails with Conflict. The page may load only files under design/assets. For a new version use create_alternate.',
+        'Overwrite an existing proposal version (default a) with baseHash from get_page or the last write. Load only design/assets files.',
       inputSchema: {
         ...pageShape,
         html: z.string().describe('The complete HTML document'),
@@ -162,7 +161,7 @@ export function createMcpServer({
     'get_selection',
     {
       description:
-        'What the user is looking at in the browser right now: the page, its view (reference, proposal version or wireframe) and the element they picked with its token trace (empty when nothing is open).',
+        'The page, view and picked element (with token trace) open in the browser.',
     },
     () => run(() => selection.get()),
   )
@@ -171,7 +170,7 @@ export function createMcpServer({
     'get_palette',
     {
       description:
-        'Read the palette: inputs, hand-authored tokens, token overrides, namespace, contrast audit and hash.',
+        'Read the palette: inputs, tokens, overrides, contrast audit, hash.',
     },
     () => run(() => project.palette.read()),
   )
@@ -180,7 +179,7 @@ export function createMcpServer({
     'set_palette',
     {
       description:
-        'Save the palette and regenerate every output. inputs: { name: { lm, dm } } hex values; tokens: values of existing hand-authored tokens; overrides: semantic token -> other token name. baseHash comes from get_palette.',
+        'Save the palette and regenerate outputs. inputs: { name: { lm, dm } } hex; tokens: hand-authored values; overrides: semantic -> token name.',
       inputSchema: {
         inputs: z.record(
           z.string(),
@@ -199,7 +198,7 @@ export function createMcpServer({
     'list_sketch_requests',
     {
       description:
-        'List the "Make real" requests the user made from a wireframe (newest first): id, page, wireframe, status (pending, sent, done, failed), the number of selected shapes (0: the whole wireframe) and the version written. Pending and sent ones are waiting for you.',
+        'List Make real requests, newest first. Pending and sent ones await you.',
       inputSchema: {
         status: z.enum(['pending', 'sent', 'done', 'failed']).optional(),
       },
@@ -222,7 +221,7 @@ export function createMcpServer({
     'get_sketch_request',
     {
       description:
-        'Read a "Make real" request: the request, its wireframe as get_wireframe returns it (only the selected shapes when partial is true; removed is listed for a whole-wireframe request only) and a PNG of the selection. The wireframe\'s text is the user\'s design notes. Positions are page pixels; translate them into layout, never coordinates.',
+        "Read a Make real request: its wireframe (as get_wireframe) and a PNG. Text is the user's notes; turn positions into layout, not coordinates.",
       inputSchema: { id: z.string() },
     },
     async ({ id }): Promise<ToolResult> => {
@@ -243,7 +242,7 @@ export function createMcpServer({
     'resolve_sketch_request',
     {
       description:
-        'Close a "Make real" request. done needs a short summary of what you wrote and the version you wrote it as (from create_alternate); the studio offers to open it. failed needs the reason. The wireframe is kept either way.',
+        'Close a Make real request: done with a summary and the version written, or failed with the reason.',
       inputSchema: {
         id: z.string(),
         status: z.enum(['done', 'failed']),
@@ -267,7 +266,7 @@ export function createMcpServer({
     'open_page',
     {
       description:
-        'Tell the open browser to show a page: its reference, a proposal version, or a wireframe.',
+        'Show a page reference, proposal version or wireframe in the browser.',
       inputSchema: {
         ...pageShape,
         variant: z

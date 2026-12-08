@@ -1,6 +1,6 @@
 ---
 name: design-palette
-description: "Creates or migrates the canonical CSS theme palette: light/dark inputs, generated scales, semantic tokens shared by web and React Native, hand-authored spacing/type/breakpoint tokens, Tailwind v4 utilities or Sass names, and a contrast audit. Used by init-design-studio, or directly when the user wants to create a theme palette, set up design tokens, normalize existing CSS variables, or check palette contrast."
+description: "Creates or migrates the canonical light/dark CSS theme palette and design tokens, with a contrast audit. Use when the user wants a theme palette, design tokens, normalized CSS variables or a contrast check."
 ---
 
 # Design Palette

@@ -1,6 +1,6 @@
 ---
 name: fix-cve
-description: "Works through a weekly dependency report issue: fixes the easy CVE and pnpm override items, recommends a decision for each waiting Renovate PR and other item in one table, acts on the user's answer, and records the ones to ignore. Also triages a pasted list of secret scan findings (fixture or real) and records the false positives in .lichens.yaml. Use when the user runs /fix-cve, asks to fix the weekly dependency report, to clear its pnpm audit findings, to review the waiting Renovate PRs, or hands over secret scan findings to check or ignore."
+description: "Works through a weekly dependency report (CVEs, pnpm audit, waiting Renovate PRs) or triages secret scan findings. Use when the user asks to fix the dependency report or hands over secret scan findings."
 argument-hint: "[report issue URL | secret scan findings]"
 ---
 

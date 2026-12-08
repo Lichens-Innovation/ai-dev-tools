@@ -1,6 +1,6 @@
 ---
 name: storybook-init
-description: "Installs and configures Storybook in a React or React Native project. Used by init-design-studio, or directly when the user wants to add Storybook or configure the Storybook MCP."
+description: "Installs and configures Storybook and its MCP in a React or React Native project."
 ---
 
 # Storybook Init

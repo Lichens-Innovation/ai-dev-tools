@@ -1,6 +1,6 @@
 ---
 name: chromatic-init
-description: "Adds Chromatic visual testing to a Storybook project. Used by init-design-studio, or directly when the user wants to set up Chromatic, visual regression testing, or a Storybook review workflow."
+description: "Adds Chromatic visual regression testing to a Storybook project."
 ---
 
 # Chromatic Init
