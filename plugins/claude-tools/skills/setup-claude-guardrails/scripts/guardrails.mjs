@@ -15,6 +15,10 @@
 //
 // Commit and PR message text (git commit -m, gh pr create --body, ...) is left out of the checks.
 //
+// CLAUDE_GUARDRAILS=off in the session's environment turns the hook off (every call allowed, no
+// hints): for containers that are already the isolation, set by the launcher (docker run -e, image
+// ENV). Claude can't set it mid-session: a Bash export doesn't reach the hook, and settings writes ask.
+//
 // This is a heuristic layer on top of the native controls the skill also installs
 // (permissions.deny, blockReadsOutsideWorkingDirectories, sandbox). It is not a sandbox.
 
@@ -488,6 +492,7 @@ const failureHint = (input) => {
 };
 
 const main = () => {
+  if (process.env.CLAUDE_GUARDRAILS === "off") process.exit(0);
   const input = JSON.parse(fs.readFileSync(0, "utf8"));
   if (input.hook_event_name === "PostToolUseFailure") return failureHint(input);
   const { tool_name: tool, tool_input: args = {} } = input;

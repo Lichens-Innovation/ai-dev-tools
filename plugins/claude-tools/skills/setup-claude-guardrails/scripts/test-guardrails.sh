@@ -616,6 +616,14 @@ done < <(jq -r '.candidates[].command' <<<"$SUGGESTED")
 SUGGESTED="$(node "$SUGGEST" "$OTHER")"
 rule_check 'a project without command sources gets no candidates' '.candidates == []'
 
+echo "opt-out"
+CLAUDE_GUARDRAILS=off check allow Read '{"file_path":"/etc/hosts"}'
+CLAUDE_GUARDRAILS=off check allow Bash '{"command":"cat .env"}'
+CLAUDE_GUARDRAILS=1 check deny Read '{"file_path":"/etc/hosts"}'
+CLAUDE_GUARDRAILS=OFF check deny Read '{"file_path":"/etc/hosts"}'
+out="$(echo '{"hook_event_name":"PostToolUseFailure","tool_name":"Bash","tool_input":{"command":"x"},"error":"Operation not permitted"}' | CLAUDE_GUARDRAILS=off node "$SCRIPT" 2>/dev/null)"; rc=$?
+if [ $rc -eq 0 ] && [ -z "$out" ]; then echo "  ok    no failure hint when off"; else echo "  FAIL  failure hint when off (rc $rc): $out"; failures=$((failures + 1)); fi
+
 echo "fail closed"
 out="$(echo 'not json' | node "$SCRIPT" 2>/dev/null)"; rc=$?
 if [ $rc -eq 2 ]; then echo "  ok    malformed input exits 2"; else echo "  FAIL  malformed input exited $rc"; failures=$((failures + 1)); fi
