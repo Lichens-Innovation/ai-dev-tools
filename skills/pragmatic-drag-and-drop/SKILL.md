@@ -1,6 +1,6 @@
 ---
 name: pragmatic-drag-and-drop
-description: Set up @atlaskit/pragmatic-drag-and-drop in a React project and build drag and drop UIs with it. Use when adding drag and drop, making a list reorderable, dragging items between lists, blocking invalid or duplicate drops, adding a drop zone, building a board or grid where items move between cells, or debugging any of these.
+description: Builds drag and drop in React with @atlaskit/pragmatic-drag-and-drop. Use when adding or debugging drag and drop, reorderable lists, drop zones or boards.
 ---
 
 # Pragmatic Drag & Drop in React

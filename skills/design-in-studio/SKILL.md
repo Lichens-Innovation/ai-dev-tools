@@ -1,6 +1,6 @@
 ---
 name: design-in-studio
-description: "Designs in the local design studio from a brief: the plugin's designer agent writes one or more alternate versions of a component or screen proposal with the project's tokens and components, checks each in both modes and at narrow width, and the user picks one with Use this version before implement-design. Also refines an existing version. Local backend only. Use when the user asks to design, redesign, explore, propose or improve a component or screen in the studio, wants alternatives or variations of a page, or runs /design-in-studio."
+description: "Designs alternate versions of a component or screen in the local design studio from a brief, or refines one. Use when the user asks to design, redesign, explore or improve a page in the studio, or wants variations of it."
 argument-hint: "<component or screen> <what to design>"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: react-stack
-description: The preferred React stack. Sends forms, tests, drag and drop, React Flow diagrams and React Native UI to the ai-dev-tools plugin that covers them (react-forms, react-testing, react-dnd, react-diagrams, react-mobile) and suggests installing it when it is missing; lists the default library for every other common need (state store, server state, routing, tables, UI components, icons, i18n, rich text and Markdown, HTTP, dates, ids, utilities, class names, hotkeys, charts, visibility detection). Use when choosing or adding a library to a React or React Native project, when a task needs one of these capabilities and no library is installed yet, when writing code against one of them, or when the user runs /react-stack to audit a project's stack and plugins.
+description: The preferred React and React Native libraries (state, data fetching, routing, tables, UI, icons, i18n, forms, tests, charts…) and the plugins that cover them. Use when choosing or adding a library, or when a task needs a capability no installed library covers.
 ---
 
 # React stack

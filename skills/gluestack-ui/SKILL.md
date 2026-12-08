@@ -1,6 +1,6 @@
 ---
 name: gluestack-ui
-description: Use whenever adding a new feature to the mobile app or refactoring components, explains how to use the gluestack UI librarie to use headless components.
+description: Builds React Native UI with gluestack-ui headless components. Use when adding or refactoring mobile app components.
 ---
 
 # gluestack UI

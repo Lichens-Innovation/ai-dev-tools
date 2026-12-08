@@ -1,6 +1,6 @@
 ---
 name: sketch-in-studio
-description: "Makes a studio wireframe real: reads a Make real request (a wireframe the user drew or rearranged in the local design studio, compact shapes plus a PNG), writes it as a new alternate version of the page's proposal, resolves the request, and leaves the implementation in code to implement-design. Local backend only. Use when a <channel source=\"design\"> event arrives, or the user runs /sketch-in-studio <request id>."
+description: "Turns a studio Make real request (a wireframe) into a new version of the page's proposal. Use on a <channel source=\"design\"> event."
 ---
 
 # Sketch in Studio

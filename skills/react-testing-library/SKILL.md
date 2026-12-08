@@ -1,6 +1,6 @@
 ---
 name: react-testing-library
-description: Test React components, hooks and context with React Testing Library (Vitest or Jest). Use when writing or fixing tests for components, custom hooks, context providers, forms, loading and error states, portals or Suspense, or when reviewing React tests for anti-patterns. Not for end-to-end tests.
+description: Tests React components, hooks and context with React Testing Library (Vitest or Jest). Use when writing, fixing or reviewing React unit tests. Not for end-to-end tests.
 ---
 
 # React Testing Library
