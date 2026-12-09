@@ -66,11 +66,15 @@ How the hook decides: for each command in a Bash call (split on `;`, `&&`, `|`, 
      Use 2-space indentation. If the file exists, merge by `command`: update messages, keep entries the user added.
    - Per level, `.claude/rules/use-just-commands.md` from `assets/use-just-commands.md`: the `Run just from <dir>` line, the recipes and only the notes that apply. Drop the template comment and any unused placeholder bullets. A sub-level rule lists **its own** recipes only (the parent's are already loaded or reachable). If the file exists, rewrite it to this format (an older one may hold a table), show what changes and ask first.
 
-     It loads every session, so keep it minimal (aim for under 1.2 KB; check with `wc -c`):
-     - A bullet list, never a table: the format hook pads every table cell to the widest one.
-     - One bullet per recipe Claude runs while coding (build, test, lint, format, typecheck, check, verify, install). A few words each; add `(not <raw tool>)` only when the mapping isn't obvious from the name (`just format-file` for `prettier --write`), not for `pnpm <same name>`: the hook's deny message names the recipe anyway.
-     - Group the rest (app, deploy, clean, editor, db recipes) on one line of names with no description, or leave them to `just --list`.
-     - Don't repeat recipe doc comments, the blocked-command list or anything the hook message already says.
+     It loads every session, so every byte costs context on every turn. Budget: under 800 bytes, never above 1.2 KB; check with `wc -c` and cut until it fits. A level with dozens of recipes still fits: the rule is a pointer, `just --list` is the catalogue.
+     - A bullet list, never a table: the format hook pads every table cell to the widest one. No headings beyond the title, no intro paragraph beyond one line.
+     - **Names, not descriptions.** Recipes whose name says what they do (`build`, `lint`, `test`, `format-check`) go on one bullet as bare names, separated by commas. Describe a recipe only when its name misleads or it has a rule attached (a parameter that matters, a required service).
+     - **Never copy** doc comments, the recipe table of a doc, the blocked-command list, or anything the hook's deny message already says (it names the recipe whenever Claude tries the raw tool, so `(not <raw tool>)` is almost never needed).
+     - **Group by wildcard.** Many recipes sharing a prefix or a rule become one pattern: `` `infra-*`, `graph-*`, `live-*` ``.
+     - **Only what Claude must not do or can't guess.** Keep a bullet for recipes Claude must never run (they need credentials, an interactive session or the user's terminal), one line with a pointer to the doc that explains why. Recipes meant only for the user or for another hook (`format-file`, deploy steps, wizards) stay out of the descriptive part: name them in the "never run" bullet if Claude could be tempted to run them, otherwise leave them out.
+     - **One shared note for `_quiet` recipes**, not one per recipe.
+     - **Detail lives elsewhere.** Prerequisites, steps and credentials belong in the project's docs; link the file, don't summarize it.
+     - Nothing for recipes Claude never needs (clean, editor, seed data, local servers): `just --list` covers them. A short line of names is the most you give them.
    - `<root>/.claude/settings.json` (`{}` if absent): merge, never replace; keep other keys and hooks, 2-space indentation. Skip if an entry with the same `command` exists.
 
      ```json
