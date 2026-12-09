@@ -72,7 +72,7 @@ Every command of every matching rule runs in order: put a rewriting formatter be
 5. **Write.**
    - Copy `scripts/auto-lint-format.mjs` to `<root>/.claude/hooks/auto-lint-format.mjs`; if it exists and differs, show the diff and ask.
    - `<root>/.claude/hooks/auto-lint-format.json`, 2-space indentation; if it exists, merge by rule `match`, keep the user's rules.
-   - If the rule was chosen: `<root>/.claude/rules/auto-lint-format.md` from `assets/auto-lint-format.md`, with the real tools and extensions, and under "Not covered" only what applies here. Drop the comment and empty placeholders. If `.claude/rules/use-just-commands.md` exists, keep the wording "Don't run them on those files" (not "never") so it does not clash with "always use just". If the file exists, show the change and ask.
+   - If the rule was chosen: `<root>/.claude/rules/auto-lint-format.md` from `assets/auto-lint-format.md`, with the real tools and files, a `paths:` entry per `match` glob of the config (`*.md` becomes `**/*.md`, since a glob without `/` matches the file name anywhere), and only the whole-project checks that apply here. Drop the comment and empty placeholders. Keep it to the template's size. An existing rule without `paths:` gets rewritten to this format. If `.claude/rules/use-just-commands.md` exists, keep the wording "Don't run them on those files" (not "never") so it does not clash with "always use just". If the file exists, show the change and ask.
    - `<root>/.claude/settings.json` (`{}` if absent): merge, never replace; skip if the same `command` is there.
 
      ```json
@@ -91,7 +91,7 @@ Every command of every matching rule runs in order: put a rewriting formatter be
 6. **Verify.**
    - `bash scripts/test-auto-lint-format.sh <root>/.claude/hooks/auto-lint-format.mjs` from this skill's directory (always `bash`); report failures verbatim.
    - With `CLAUDE_PROJECT_DIR=<root>`, pipe `{"tool_name":"Edit","cwd":"<root>","tool_input":{"file_path":"<a tracked file per rule>"}}` to the hook: exit 0, no output. Then create a probe file in the project (`<dir>/zz_lint_probe.<ext>`) with an obvious error, expect exit 2 with the linter's message, and delete it. Never alter a user's file.
-   - If the rule was written: its extensions and tools match the config, no `<` placeholder is left.
+   - If the rule was written: its `paths:` and tools match the config, no `<` placeholder is left.
 
 7. **Record, then report.** Merge `"setup-claude-auto-lint-format": "<version>"` (the `version` of `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`) into `<root>/.claude/claude-tools.json` (`{}` if absent, 2-space indentation) and add `.claude/claude-tools.json` to the shared `.git/info/exclude` unless listed; `/claude-tools-manager` reads it to spot outdated setups. Then report the rules, the files written (tracked or not) and the limits. Hooks load at session start: restart Claude Code.
 

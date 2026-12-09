@@ -64,7 +64,13 @@ How the hook decides: for each command in a Bash call (split on `;`, `&&`, `|`, 
      ```
 
      Use 2-space indentation. If the file exists, merge by `command`: update messages, keep entries the user added.
-   - Per level, `.claude/rules/use-just-commands.md` from `assets/use-just-commands.md`: the real recipe table (recipe, what it does, what it replaces), the `Run just from <dir>` line, and only the notes that apply. Drop the template comment and any unused placeholder bullets. A sub-level rule lists **its own** recipes only (the parent's are already loaded or reachable). If the file exists, show what changes and ask first.
+   - Per level, `.claude/rules/use-just-commands.md` from `assets/use-just-commands.md`: the `Run just from <dir>` line, the recipes and only the notes that apply. Drop the template comment and any unused placeholder bullets. A sub-level rule lists **its own** recipes only (the parent's are already loaded or reachable). If the file exists, rewrite it to this format (an older one may hold a table), show what changes and ask first.
+
+     It loads every session, so keep it minimal (aim for under 1.2 KB; check with `wc -c`):
+     - A bullet list, never a table: the format hook pads every table cell to the widest one.
+     - One bullet per recipe Claude runs while coding (build, test, lint, format, typecheck, check, verify, install). A few words each; add `(not <raw tool>)` only when the mapping isn't obvious from the name (`just format-file` for `prettier --write`), not for `pnpm <same name>`: the hook's deny message names the recipe anyway.
+     - Group the rest (app, deploy, clean, editor, db recipes) on one line of names with no description, or leave them to `just --list`.
+     - Don't repeat recipe doc comments, the blocked-command list or anything the hook message already says.
    - `<root>/.claude/settings.json` (`{}` if absent): merge, never replace; keep other keys and hooks, 2-space indentation. Skip if an entry with the same `command` exists.
 
      ```json
