@@ -14,7 +14,7 @@ Runs the project's formatter and linter on every file Claude Code (or one of its
 ## Generated, per repository
 
 - `.claude/hooks/auto-lint-format.json`: `{ "ignore": [...], "rules": [{ "match", "cwd", "commands" }] }`, detected from the project's own tools.
-- Optional `.claude/rules/auto-lint-format.md`: tells Claude the hook already lints and formats the covered files, so it should not run those tools itself (silence means clean), and lists what is not covered (Bash edits, whole-project checks).
+- Optional `.claude/rules/auto-lint-format.md`: tells Claude the hook already lints and formats the covered files, so it should not run those tools itself (silence means clean), and lists what is not covered (Bash edits, type check, affected tests).
 - `.claude/hooks/auto-lint-format.mjs` and the `PostToolUse` `Write|Edit|MultiEdit` entry in `.claude/settings.json`. Committed: the lint setup is a team convention.
 
 ## Design choices
@@ -25,7 +25,7 @@ Runs the project's formatter and linter on every file Claude Code (or one of its
 - **Config, not detection, at run time.** The skill detects the tools once and writes explicit commands; the hook just runs them, so it stays fast and predictable. Re-run the skill when the lint setup changes.
 - **Setup problems go to the user.** A command that is not installed exits 1 (shown to the user only) instead of 2, so Claude is not asked to fix something it cannot.
 - **Fails open.** Internal errors, timeouts, missing config, files outside the project: exit 0, silently.
-- **A rule to stop duplicate runs.** Without it Claude tends to run the linter itself after editing, repeating what the hook did. The rule says "no need to run" (not "never"), so it does not contradict the just-usage rule, and leaves whole-project checks to Claude.
+- **A rule to stop duplicate runs.** Without it Claude tends to run the linter itself after editing, repeating what the hook did. The rule says "no need to run" (not "never"), so it does not contradict the just-usage rule, and has agents run only the type check and affected tests while working, leaving the full verification to the landing so parallel agents do not each run it.
 - **Subagents included.** Hooks run inside subagents, so one registration covers all edits.
 
 ## Known limits
