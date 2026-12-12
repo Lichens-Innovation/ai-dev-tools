@@ -7,4 +7,4 @@ paths:
 
 # Auto lint and format
 
-A hook runs <tools, e.g. `ruff`, `eslint`, `prettier`> on <the files, e.g. `*.py`, `apps/web` `*.ts`> after each Write/Edit and fixes style: don't run them on those files. Run them yourself on files changed through Bash<, and <whole-project checks, e.g. `just lint`, tests> before finishing>.
+A hook runs <tools, e.g. `ruff`, `eslint`, `prettier`> on <the files, e.g. `*.py`, `apps/web` `*.ts`> after each Write/Edit and fixes style: don't run them on those files. Run them yourself on files changed through Bash. While working, run only the type check and the tests your change affects; the full verification<, e.g. `just verify`,> runs once, at the landing (merge or PR), by whoever lands.
