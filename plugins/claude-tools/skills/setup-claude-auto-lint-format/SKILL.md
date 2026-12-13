@@ -19,14 +19,14 @@ Committed by default (a team convention); `.claude/settings.local.json` if the u
 
 Hook behavior: all commands pass → exit 0, no output. One fails → exit 2, its output on stderr, which PostToolUse shows to Claude (nothing is blocked). A command that cannot run (not installed) → exit 1, shown to the user only. Internal errors, timeouts (30 s, or the rule's `timeout` up to 120), files outside the project, deleted files and `node_modules` are ignored silently. A file in another git worktree of the same repo (`git worktree add ../wt`, `.claude/worktrees/<name>`) is formatted against that worktree: its root, its config (else the project's) and `cwd` resolve there.
 
-Config (`{file}` = quoted absolute path; `match` globs test the project-relative path, or the file name if the glob has no `/`; `cwd` is relative to the root; `timeout` is seconds per command; both optional):
+Config (`{file}` = quoted absolute path; `match` and `ignore` globs test the project-relative path, or the file name if the glob has no `/`; `cwd` is relative to the root; `timeout` is seconds per command; `cwd`, `timeout` and a rule's `ignore` are optional). The top-level `ignore` skips a file for every rule; a rule's `ignore` skips only that rule, the other matching rules still run:
 
 ```json
 {
   "ignore": ["**/generated/**"],
   "rules": [
     { "match": ["*.py"], "commands": ["ruff format {file}", "ruff check {file}"] },
-    { "match": ["*.ts", "*.tsx"], "cwd": "apps/web", "timeout": 60, "commands": ["just format-file {file}", "just lint-file {file}"] }
+    { "match": ["*.ts", "*.tsx"], "cwd": "apps/web", "ignore": ["apps/web/storybook-static/**"], "timeout": 60, "commands": ["just format-file {file}", "just lint-file {file}"] }
   ]
 }
 ```
@@ -45,6 +45,7 @@ Every command of every matching rule runs in order: put a rewriting formatter be
    - **Extra checks** that could run on a file: type checkers (`pyright`, `mypy`, `tsc`), `shellcheck`, `actionlint`, `hadolint`, related tests (`vitest related`, `jest --findRelatedTests`). Run each once and record whether it scopes to one file and how long it takes. Whole-project ones (`tsc --noEmit`, `mypy .`, `cargo clippy`) are slow and report other files' errors: flag them.
 
 3. **Propose.** One rule per language/package: `match`, `cwd`, formatter then linter. Formatters use the fix flag (`ruff format`, `prettier --write`), linters check only (`ruff check`, `eslint`), unless the user wants `--fix`. Add `ignore` globs for generated or vendored code.
+   - **Linter ignores become the lint rule's `ignore`.** A linter given an explicit path still reports (or warns about) files its config ignores. For each lint rule, read that linter's ignore config: ESLint flat-config `ignores` (a config object with only `ignores` is global), `.eslintignore`, ruff `exclude`/`extend-exclude` (`ruff.toml`, `.ruff.toml`, `[tool.ruff]` in `pyproject.toml`), and the like for others. Write each entry as a glob relative to the project root, scoped to the rule's `cwd` (`dist/**` in `apps/web` becomes `apps/web/dist/**`; a bare name like `build` becomes `apps/web/**/build/**`). Put them in that rule's `ignore`, never in a formatter rule (the formatter has its own ignores) and not the top-level `ignore` unless every rule should skip them. Drop entries already covered by the top-level `ignore` or `node_modules`.
    - **With a justfile, propose per-file recipes** the rule calls (`just format-file {file}`, `cwd` the justfile's directory), so the repo owns the flags. Show them, append them next to the existing lint recipes in its style, `@` prefix so just does not echo the line into the findings:
 
      ```just
@@ -71,7 +72,7 @@ Every command of every matching rule runs in order: put a rewriting formatter be
 
 5. **Write.**
    - Copy `scripts/auto-lint-format.mjs` to `<root>/.claude/hooks/auto-lint-format.mjs`; if it exists and differs, show the diff and ask.
-   - `<root>/.claude/hooks/auto-lint-format.json`, 2-space indentation; if it exists, merge by rule `match`, keep the user's rules.
+   - `<root>/.claude/hooks/auto-lint-format.json`, 2-space indentation; if it exists, merge by rule `match`, keep the user's rules. A rule's `ignore` is merged the same way: keep every existing entry (the user may have added some) and only append the detected ones that are missing.
    - If the rule was chosen: `<root>/.claude/rules/auto-lint-format.md` from `assets/auto-lint-format.md`, with the real tools and files, a `paths:` entry per `match` glob of the config (`*.md` becomes `**/*.md`, since a glob without `/` matches the file name anywhere), and the project's full verification command, named only as what runs at the landing. Never ask agents to run the whole-project lint or test suite before finishing: replace such a sentence in an existing rule. Drop the comment and empty placeholders. Keep it to the template's size. An existing rule without `paths:` gets rewritten to this format. If `.claude/rules/use-just-commands.md` exists, keep the wording "Don't run them on those files" (not "never") so it does not clash with "always use just". If the file exists, show the change and ask.
    - `<root>/.claude/settings.json` (`{}` if absent): merge, never replace; skip if the same `command` is there.
 
