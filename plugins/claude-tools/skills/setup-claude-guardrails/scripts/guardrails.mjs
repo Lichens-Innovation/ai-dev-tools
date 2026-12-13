@@ -357,7 +357,10 @@ const FAILURE_HINTS = [
   {
     // Installs need the package store, a lock under XDG_RUNTIME_DIR, the registry and postinstall downloads
     // (Electron from GitHub): too much to open up, and the sandbox's mounts make pnpm copy a second store.
-    program: /^\s*(?:\w+=\S*\s+)*(?:pnpm|npm|yarn|bun)\s+(?:install|i|add|ci|update|up)\b/,
+    // The one exception is the opt-in worktree install (WORKTREE_INSTALL below), which needs no extra grant.
+    worktreeInstall: true,
+    program:
+      /^\s*(?:\w+=\S*\s+)*(?:pnpm|npm|yarn|bun)\s+(?:(?:--dir|-C|--prefix|--cwd)(?:\s+|=)\S+\s+)*(?:install|i|add|ci|update|up)\b/,
     error: /Read-only file system|Operation not permitted|STORE_DIR|fetch failed|ENOTFOUND|EAI_AGAIN|ECONNREFUSED|allowed_domains/i,
     hint:
       "Package installs don't fit the sandbox (store, lock, registry and postinstall downloads). Don't retry or " +
@@ -475,6 +478,14 @@ const FAILURE_HINTS = [
   },
 ];
 
+// Opt-in (SKILL.md step 2): the settings `env` block sets GUARDRAILS_PNPM_STORE to pnpm's store. The side-effects
+// cache must stay read-only: otherwise the skipped Electron download is saved in the shared store as a finished
+// build, and later installs outside the sandbox silently get an Electron without its binary (measured, pnpm 12).
+const WORKTREE_INSTALL =
+  " Exception, only for a linked worktree with a pnpm lockfile and no node_modules: run once, with its absolute path, " +
+  "XDG_RUNTIME_DIR=$TMPDIR ELECTRON_SKIP_BINARY_DOWNLOAD=1 pnpm --dir <worktree> install --frozen-lockfile " +
+  '--store-dir "$GUARDRAILS_PNPM_STORE" --config.side-effects-cache-readonly=true';
+
 const FRICTION =
   " If this guardrail keeps costing you steps, or the rule in .claude/rules/guardrails.md didn't make this clear, finish the " +
   "task, then tell the user and suggest improving it (the setup-claude-guardrails skill ships the rule and the hook).";
@@ -484,9 +495,13 @@ const failureHint = (input) => {
   const output = JSON.stringify({ ...input, tool_input: undefined });
   const found = FAILURE_HINTS.find((h) => (!h.program || h.program.test(command)) && h.error.test(output));
   if (!found) return;
+  // Not after the worktree form itself failed: that one is tried once, then the user runs it.
+  const offerWorktree =
+    found.worktreeInstall && process.env.GUARDRAILS_PNPM_STORE && !command.includes("side-effects-cache-readonly");
+  const hint = found.hint + (offerWorktree ? `${WORKTREE_INSTALL}.` : "");
   process.stdout.write(
     JSON.stringify({
-      hookSpecificOutput: { hookEventName: "PostToolUseFailure", additionalContext: `[guardrails] ${found.hint}${FRICTION}` },
+      hookSpecificOutput: { hookEventName: "PostToolUseFailure", additionalContext: `[guardrails] ${hint}${FRICTION}` },
     })
   );
 };
