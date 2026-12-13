@@ -448,6 +448,22 @@ hint_check none 'grep -n FAIL .claude/projects/x.txt' 'exit code 1'
 hint_check none 'node scripts/probe.mjs' 'connect ECONNREFUSED 10.0.0.5:5432'
 hint_check none 'npm test' 'Error: 3 tests failed'
 hint_check none 'pnpm install' 'ERR_PNPM_OUTDATED_LOCKFILE'
+hint_check hint 'pnpm --dir /tmp/wt install' "$PNPM_LOCK" 'run the install with !'
+hint_check hint 'pnpm -C /tmp/wt add left-pad' 'TypeError: fetch failed' 'run the install with !'
+# The worktree install is offered only when opted in (GUARDRAILS_PNPM_STORE), and not after it failed itself.
+# worktree_hint <expected: offered|absent> <store> <command>
+worktree_hint() {
+  local out actual=absent
+  out="$(jq -cn --arg c "$3" --arg e "$PNPM_LOCK" \
+    '{hook_event_name:"PostToolUseFailure",tool_name:"Bash",tool_input:{command:$c},error:$e}' \
+    | GUARDRAILS_PNPM_STORE="$2" node "$SCRIPT" 2>/dev/null)"
+  [[ "$out" == *'only for a linked worktree'* ]] && actual=offered
+  if [ "$actual" = "$1" ] && [[ "$out" == *'run the install with !'* ]]; then printf '  ok    worktree install %s: %s\n' "$1" "$3"
+  else printf '  FAIL  worktree install: expected %s, got %s: %s\n' "$1" "$actual" "$out"; failures=$((failures + 1)); fi
+}
+worktree_hint absent  '' 'pnpm --dir /tmp/wt install'
+worktree_hint offered /tmp/store 'pnpm --dir /tmp/wt install'
+worktree_hint absent  /tmp/store 'XDG_RUNTIME_DIR=$TMPDIR pnpm --dir /tmp/wt install --frozen-lockfile --config.side-effects-cache-readonly=true'
 hint_check none 'npm test' "$PROXY"
 hint_check none 'git push' 'rejected: non-fast-forward'
 hint_check none 'git commit -m "fix: could not read from remote repository"' 'nothing to commit'
