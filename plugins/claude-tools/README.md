@@ -64,7 +64,7 @@ claude plugin install claude-tools@lichens-ai-dev-tools
 
 - `/claude-tools-manager` — install or update the claude-tools setups in this project, then get plugin suggestions for its stack.
 - `/claude-light` — apply the light-mode local settings to the current project.
-- `/setup-claude-guardrails` — install the scope and `.env` guardrails in the current project, pick allow rules for its verification commands, and optionally let an exact Electron launch command run outside the sandbox for GUI app testing.
+- `/setup-claude-guardrails` — install the scope and `.env` guardrails in the current project, pick allow rules for its verification commands, optionally let Claude install pnpm dependencies in linked worktrees (inside the sandbox), and optionally let an exact Electron launch command run outside the sandbox for GUI app testing.
 - `/setup-claude-just-usage` — make Claude use the repo's `just` recipes, per justfile level.
 - `/setup-claude-auto-lint-format` — lint and format every file Claude edits, reporting only problems.
 - `/fix-cve [report issue URL | secret scan findings]` — fix this week's dependency report on a branch and walk through the waiting Renovate PRs, deciding the hard items with you; or paste secret scan findings to check them and ignore the false positives.
