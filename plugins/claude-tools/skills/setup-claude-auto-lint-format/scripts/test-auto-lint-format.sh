@@ -26,7 +26,9 @@ cat > "$ROOT/.claude/hooks/auto-lint-format.json" <<'EOF'
     { "match": ["*.sh"], "commands": ["echo \"spaces ok\"; exit 0"] },
     { "match": ["*.slow"], "timeout": 1, "commands": ["sleep 3; exit 1"] },
     { "match": ["*.just"], "commands": ["sh -c 'echo \"lint-file failed: {file}\" >&2; exit 1'"] },
-    { "match": ["*.multi"], "commands": ["exit 0", "echo type-error >&2; exit 1", "echo second-error >&2; exit 1"] }
+    { "match": ["*.multi"], "commands": ["exit 0", "echo type-error >&2; exit 1", "echo second-error >&2; exit 1"] },
+    { "match": ["*.ri"], "commands": ["echo fmt-ran >&2; exit 1"] },
+    { "match": ["*.ri"], "ignore": ["skip/**"], "commands": ["echo lint-ran >&2; exit 1"] }
   ]
 }
 EOF
@@ -100,6 +102,14 @@ run Write "$ROOT/t.slow"; expect 0 "command past its timeout is silent"
 printf 'x\n' > "$ROOT/t.multi"
 run Write "$ROOT/t.multi"; expect 2 "extra check failure" "type-error"
 expect 2 "second failure reported too" "second-error"
+
+# Per-rule ignore: skips only that rule, the other matching rules still run
+mkdir -p "$ROOT/skip"
+printf 'x\n' > "$ROOT/skip/a.ri"
+run Write "$ROOT/skip/a.ri"; expect 2 "per-rule ignore: other rule still runs" "fmt-ran"
+if [[ "$ERR" == *lint-ran* ]]; then fail=$((fail + 1)); echo "FAIL: per-rule ignore: ignored rule ran"; else pass=$((pass + 1)); fi
+printf 'x\n' > "$ROOT/src/b.ri"
+run Write "$ROOT/src/b.ri"; expect 2 "per-rule ignore: rule runs outside its ignore" "lint-ran"
 
 # File with a quote in its name is passed safely
 printf 'x = BAD\n' > "$ROOT/src/it's.py"
