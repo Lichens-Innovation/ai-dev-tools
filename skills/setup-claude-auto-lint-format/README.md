@@ -13,7 +13,7 @@ Runs the project's formatter and linter on every file Claude Code (or one of its
 
 ## Generated, per repository
 
-- `.claude/hooks/auto-lint-format.json`: `{ "ignore": [...], "rules": [{ "match", "cwd", "commands" }] }`, detected from the project's own tools.
+- `.claude/hooks/auto-lint-format.json`: `{ "ignore": [...], "rules": [{ "match", "cwd", "ignore", "commands" }] }`, detected from the project's own tools. A lint rule's `ignore` mirrors that linter's own ignore config (ESLint `ignores`, `.eslintignore`, ruff `exclude`), so a file the linter skips is not reported; the formatter rule still runs on it.
 - Optional `.claude/rules/auto-lint-format.md`: tells Claude the hook already lints and formats the covered files, so it should not run those tools itself (silence means clean), and lists what is not covered (Bash edits, type check, affected tests).
 - `.claude/hooks/auto-lint-format.mjs` and the `PostToolUse` `Write|Edit|MultiEdit` entry in `.claude/settings.json`. Committed: the lint setup is a team convention.
 
