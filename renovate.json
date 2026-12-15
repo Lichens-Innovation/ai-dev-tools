@@ -22,6 +22,12 @@
       "matchPackageNames": ["typescript"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Don't pin npm ranges: the scoped overrides use ^ so security patches flow in, and the TanStack ~ ranges follow patch releases. GitHub Actions pins stay on.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["pin"],
+      "enabled": false
     }
   ]
 }
