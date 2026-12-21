@@ -128,8 +128,9 @@ alternate or the reference), laid out at the page's width: boxes, text, fields, 
 boxes, each shape remembering the page element it stands for. It can also start blank. **New blank page** (sidebar)
 creates a page with no reference and an empty wireframe `main`.
 
-Then it is Excalidraw: move, resize, retext, delete, draw new things, write notes to Claude. It autosaves (Ctrl+S saves
-now); if the file changes on disk, a banner offers to reload it. Wireframes are plain Excalidraw files and open on
+Then it is Excalidraw: move, resize, retext, delete, draw new things, write notes to Claude. You can paste or drop an
+image (a screenshot, a logo) onto the canvas, as in Excalidraw: it is stored in the wireframe file and shows in the PNG
+Make real sends, as a visual reference (it is not copied into `design/assets`). It autosaves (Ctrl+S saves now); if the file changes on disk, a banner offers to reload it. Wireframes are plain Excalidraw files and open on
 excalidraw.com.
 
 **Make real** sends the selected shapes (or the whole wireframe when nothing is selected) to Claude: the studio writes

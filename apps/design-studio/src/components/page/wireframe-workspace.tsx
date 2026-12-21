@@ -43,7 +43,6 @@ const UI_OPTIONS = {
     saveAsImage: true,
     toggleTheme: false,
   },
-  tools: { image: false },
 }
 
 type Status =
