@@ -15,6 +15,7 @@ import {
   savePageProposal,
 } from '#/server/functions'
 import { onStudioMessage } from '#/studio-events'
+import { useShell } from '#/studio/shell-state'
 import { PageBar, button } from './page-bar'
 
 /** One swap the user can take back: the page before it, and the hash the swap left (undo only applies on top of it). */
@@ -55,10 +56,19 @@ export function HtmlView({
     ...(editable && { version }),
   } as const
 
+  const { interact } = useShell()
+  const playing = interact === 'play'
+
+  // In Play nothing is selected: not even the page is reported, so get_selection answers with nothing.
   useEffect(() => {
+    if (playing) {
+      setPicked(null)
+      pushSelection(null, null)
+      return
+    }
     pushSelection(selection, null)
     return () => pushSelection(null, null)
-  }, [page.kind, page.name, variant, version])
+  }, [page.kind, page.name, variant, version, playing])
 
   // Claude (or another tab) wrote this version: read it again, so the next swap starts from it.
   useEffect(() => {
@@ -191,12 +201,7 @@ export function HtmlView({
         view={variant === 'reference' ? { variant } : { variant, version }}
       >
         <span className="text-xs text-(--ink-3)" aria-live="polite">
-          {busy
-            ? 'Saving…'
-            : (note ??
-              (editable
-                ? 'Ask Claude for changes; swap tokens from Inspect'
-                : 'Read only'))}
+          {busy ? 'Saving…' : (note ?? (editable ? null : 'Read only'))}
         </span>
         {editable && (
           <button

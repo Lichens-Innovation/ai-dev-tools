@@ -120,12 +120,14 @@ describe('generateWireframe', () => {
 })
 
 describe('fitText', () => {
-  it('wraps to the box and ellipsises what overflows', () => {
+  it('wraps to the box and never cuts what overflows', () => {
     expect(fitText('one two three', 400, 20, 16)).toBe('one two three')
-    // 80px at 16px is 9 characters a line; 60px high is 3 lines.
+    // 80px at 16px is 8 characters a line, in a box tall enough for several.
     expect(fitText('one two three four', 80, 60, 16)).toBe(
       'one two\nthree\nfour',
     )
-    expect(fitText('one two three four', 60, 60, 16)).toBe('one\ntwo\nthree…')
+    expect(fitText('one two three four', 60, 60, 16)).toBe(
+      'one\ntwo\nthree\nfour',
+    )
   })
 })

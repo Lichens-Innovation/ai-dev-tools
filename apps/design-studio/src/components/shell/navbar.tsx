@@ -2,7 +2,17 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import { usePalette } from '#/palette/palette-state'
 import { BAR_HEIGHT, useShell } from '#/studio/shell-state'
 import { jumpTo } from '#/studio/use-nav-sections'
-import { Burger, PaletteIcon, TailwindIcon } from './icons'
+import {
+  Burger,
+  MoonIcon,
+  PaletteIcon,
+  SideBySideIcon,
+  SunIcon,
+  TailwindIcon,
+} from './icons'
+
+const iconButton =
+  'flex size-9 flex-none cursor-pointer items-center justify-center rounded-lg text-(--ink) hover:bg-(--bg-2)'
 
 const iconLink =
   'flex size-9 flex-none items-center justify-center rounded-lg text-(--ink) hover:bg-(--bg-2) [&[aria-current=page]]:text-(--primary)'
@@ -74,33 +84,44 @@ export function Navbar() {
           </button>
         ))}
       </nav>
+      <div
+        role="group"
+        aria-label="Page interaction"
+        title="Inspect picks elements; Play lets the page react (Alt+Shift+P)"
+        className="flex h-8 flex-none overflow-hidden rounded-lg border border-(--line)"
+      >
+        {(['inspect', 'play'] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={shell.interact === value}
+            onClick={() => shell.setInteract(value)}
+            className="cursor-pointer px-3 font-medium capitalize hover:bg-(--bg-2) aria-pressed:bg-(--primary) aria-pressed:text-white"
+          >
+            {value}
+          </button>
+        ))}
+      </div>
       <button
         type="button"
         aria-pressed={shell.sideBySide}
         title="Show light and dark side by side"
+        aria-label="Side by side"
         onClick={() => shell.setSideBySide(!shell.sideBySide)}
-        className="h-8 flex-none cursor-pointer rounded-lg border border-(--line) px-3 font-medium whitespace-nowrap hover:bg-(--bg-2) aria-pressed:bg-(--bg-3)"
+        className={`${iconButton} aria-pressed:bg-(--bg-3) aria-pressed:text-(--primary)`}
       >
-        Side by side
+        <SideBySideIcon />
       </button>
       <button
         type="button"
         role="switch"
         aria-checked={shell.mode === 'dark'}
         aria-label="Dark mode"
+        title={shell.mode === 'dark' ? 'Switch to light' : 'Switch to dark'}
         onClick={() => shell.setMode(shell.mode === 'dark' ? 'light' : 'dark')}
-        className="flex flex-none cursor-pointer items-center gap-2 font-medium"
+        className={iconButton}
       >
-        <small className="text-[13px] text-(--ink-3) max-sm:hidden">
-          {shell.mode === 'dark' ? 'Dark' : 'Light'}
-        </small>
-        <span
-          className={`relative h-[22px] w-10 rounded-full transition-colors ${shell.mode === 'dark' ? 'bg-(--primary)' : 'bg-(--line-2)'}`}
-        >
-          <i
-            className={`absolute top-[3px] size-4 rounded-full bg-white shadow transition-all ${shell.mode === 'dark' ? 'left-[21px]' : 'left-[3px]'}`}
-          />
-        </span>
+        {shell.mode === 'dark' ? <MoonIcon /> : <SunIcon />}
       </button>
     </header>
   )

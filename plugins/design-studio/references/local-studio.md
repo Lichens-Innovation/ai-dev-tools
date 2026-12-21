@@ -5,17 +5,17 @@ With `backend: "local"` the design lives in the repo, in `design/`, and the **de
 edits it. The counterpart of [`proposals.md`](./proposals.md) and [`screens.md`](./screens.md) for
 that backend. The operations the skills call are in [`backends/local.md`](./backends/local.md).
 
-| Project files                       | Written by                          | Role                                              |
-| ----------------------------------- | ----------------------------------- | ------------------------------------------------- |
-| `design/components/<name>.html`     | `capture.mjs`, from a story         | Reference: how the component looks in code today  |
-| `design/screens/<name>.html`        | `capture.mjs`, from the running app | Reference: the screen as the app renders it       |
-| `design/proposals/<name>.html`      | Claude via the studio MCP, token swaps | Target (version a): the reference plus the change |
-| `design/proposals/<name>.<v>.html` (screens: `proposals/screens/`) | Claude (Make real) | Alternate versions `b`..`z`: not targets |
-| `design/proposals/screens/<name>.html` | the studio                       | Target: the screen plus the change                |
-| `design/assets/project.css`, `design/assets/<hash>.<ext>` | `capture.mjs` | The captured stylesheets, images and fonts |
-| `design/index.json`                 | `capture.mjs`                       | The catalog: one row per captured page            |
-| `design/wireframes/<components\|screens>/<name>/<wireframe>.excalidraw` | the studio (Wireframes view) | A page's wireframes (Excalidraw JSON) |
-| `design/requests/<id>.json`, `<id>.png` | the studio (Make real)          | A request for Claude: git-ignored, ids and a PNG  |
+| Project files                                                           | Written by                             | Role                                              |
+| ----------------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------- |
+| `design/components/<name>.html`                                         | `capture.mjs`, from a story            | Reference: how the component looks in code today  |
+| `design/screens/<name>.html`                                            | `capture.mjs`, from the running app    | Reference: the screen as the app renders it       |
+| `design/proposals/<name>.html`                                          | Claude via the studio MCP, token swaps | Target (version a): the reference plus the change |
+| `design/proposals/<name>.<v>.html` (screens: `proposals/screens/`)      | Claude (Make real)                     | Alternate versions `b`..`z`: not targets          |
+| `design/proposals/screens/<name>.html`                                  | the studio                             | Target: the screen plus the change                |
+| `design/assets/project.css`, `design/assets/<hash>.<ext>`               | `capture.mjs`                          | The captured stylesheets, images and fonts        |
+| `design/index.json`                                                     | `capture.mjs`                          | The catalog: one row per captured page            |
+| `design/wireframes/<components\|screens>/<name>/<wireframe>.excalidraw` | the studio (Wireframes view)           | A page's wireframes (Excalidraw JSON)             |
+| `design/requests/<id>.json`, `<id>.png`                                 | the studio (Make real)                 | A request for Claude: git-ignored, ids and a PNG  |
 
 `<name>` is kebab-case (`primary-button`). `design/` is committed. The palette has no file: its card
 is the studio's `/palette` page, which edits the canonical inputs file and regenerates the outputs
@@ -41,7 +41,11 @@ from), which is how `capture.mjs` refuses to overwrite an edited one and how sta
 The studio shows a proposal as a realistic, read-only HTML view. **Create proposal** copies a
 reference; then Claude writes it through the studio MCP (`create_proposal`, `write_page`,
 `create_alternate`; `get_selection` returns the view and the element the user picked, with its token
-trace) when the user asks for a change. The user's own edits are theme values: the palette, and a
+trace) when the user asks for a change. The studio's navbar has an **Inspect / Play** switch
+(Alt+Shift+P): in Inspect a click picks an element; in Play the page reacts natively
+(`<details>`, `:hover`, `:focus`, `#id` anchors) and `get_selection` returns nothing, so an empty
+selection may mean Play, not that the page is closed. Pages stay script-free either way (a
+`<details>`/CSS interaction is how a proposal shows collapse/expand). The user's own edits are theme values: the palette, and a
 **token swap** on the picked element. The change lives in two places, and only these:
 
 - **The `<style data-studio>` block** of the head: the rules of the edits, as `#id` selectors

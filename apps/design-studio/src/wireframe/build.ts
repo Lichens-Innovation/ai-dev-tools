@@ -5,7 +5,7 @@
 import { themeDocument } from '#/palette/theme'
 import { emptyScene, sceneJson } from '#/server/wireframe'
 import type { WireframeBase, WireframeScene } from '#/server/wireframe'
-import { generateWireframe, probeOf } from './generate'
+import { FONT_FAMILY, generateWireframe, probeOf } from './generate'
 
 const loadExcalidraw = () => import('@excalidraw/excalidraw')
 
@@ -58,12 +58,37 @@ async function withLaidOutPage<T>(
   }
 }
 
+/**
+ * Excalidraw measures a text when it converts a skeleton, with the font as loaded at that moment. Its fonts load on
+ * demand (an export is what loads them), and before that the measure uses a narrower fallback: the text then draws
+ * wider than its element and is cut at the edge. So the wireframe font is loaded first, by exporting one word.
+ */
+async function loadWireframeFont() {
+  const { convertToExcalidrawElements, exportToCanvas } = await loadExcalidraw()
+  const word = convertToExcalidrawElements([
+    {
+      type: 'text',
+      x: 0,
+      y: 0,
+      text: 'Aa',
+      fontFamily: FONT_FAMILY,
+    },
+  ] as never)
+  await exportToCanvas({
+    elements: word,
+    appState: { exportBackground: false } as never,
+    files: null,
+  })
+  await document.fonts.ready
+}
+
 /** A wireframe of the page at `src`, as the JSON of a wireframe file. */
 export async function sceneFromPage(
   src: string,
   width: number,
   base: WireframeBase,
 ): Promise<{ json: string; truncated: boolean }> {
+  await loadWireframeFont().catch(() => undefined)
   const { convertToExcalidrawElements } = await loadExcalidraw()
   const drawn = await withLaidOutPage(src, width, (win) =>
     generateWireframe(win.document, probeOf(win), { width }),
