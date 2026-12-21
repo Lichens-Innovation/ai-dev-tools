@@ -16,6 +16,8 @@ that backend. The operations the skills call are in [`backends/local.md`](./back
 | `design/index.json`                                                     | `capture.mjs`                          | The catalog: one row per captured page            |
 | `design/wireframes/<components\|screens>/<name>/<wireframe>.excalidraw` | the studio (Wireframes view)           | A page's wireframes (Excalidraw JSON)             |
 | `design/requests/<id>.json`, `<id>.png`                                 | the studio (Make real)                 | A request for Claude: git-ignored, ids and a PNG  |
+| `design/requirements/global.md`, `design/requirements/<page>.md`        | `/to-requirements`                     | Requirements, on the studio's `/requirements`     |
+| `design/stack.md`                                                       | `/select-stack`                        | Stack and skeleton, on the studio's `/stack`      |
 
 `<name>` is kebab-case (`primary-button`). `design/` is committed. The palette has no file: its card
 is the studio's `/palette` page, which edits the canonical inputs file and regenerates the outputs

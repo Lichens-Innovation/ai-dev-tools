@@ -71,10 +71,13 @@ function Studio({
   useEffect(() => {
     const close = connectStudioStream()
     const off = onStudioMessage((message) => {
-      // A page, a version or a wireframe was added or removed: the sidebar and the views read the new list.
+      // A page, a version or a wireframe was added or removed, or a document was written: the sidebar and the views
+      // read it again.
       if (
         message.type === 'change' &&
-        (message.event.kind === 'page' || message.event.kind === 'wireframe')
+        (message.event.kind === 'page' ||
+          message.event.kind === 'wireframe' ||
+          message.event.kind === 'doc')
       )
         void router.invalidate()
       if (message.type !== 'open') return

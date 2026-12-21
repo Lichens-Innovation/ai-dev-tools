@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PaletteRouteImport } from './routes/palette'
+import { Route as RequirementsRouteImport } from './routes/requirements'
+import { Route as StackRouteImport } from './routes/stack'
 import { Route as TailwindRouteImport } from './routes/tailwind'
 import { Route as ApiRequestsRouteImport } from './routes/api.requests'
 import { Route as ApiSelectionRouteImport } from './routes/api.selection'
@@ -39,6 +41,16 @@ const McpRoute = McpRouteImport.update({
 const PaletteRoute = PaletteRouteImport.update({
   id: '/palette',
   path: '/palette',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RequirementsRoute = RequirementsRouteImport.update({
+  id: '/requirements',
+  path: '/requirements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StackRoute = StackRouteImport.update({
+  id: '/stack',
+  path: '/stack',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TailwindRoute = TailwindRouteImport.update({
@@ -82,6 +94,8 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/mcp': typeof McpRoute
   '/palette': typeof PaletteRoute
+  '/requirements': typeof RequirementsRoute
+  '/stack': typeof StackRoute
   '/tailwind': typeof TailwindRoute
   '/api/requests': typeof ApiRequestsRouteWithChildren
   '/api/selection': typeof ApiSelectionRoute
@@ -95,6 +109,8 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/mcp': typeof McpRoute
   '/palette': typeof PaletteRoute
+  '/requirements': typeof RequirementsRoute
+  '/stack': typeof StackRoute
   '/tailwind': typeof TailwindRoute
   '/api/requests': typeof ApiRequestsRouteWithChildren
   '/api/selection': typeof ApiSelectionRoute
@@ -109,6 +125,8 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/mcp': typeof McpRoute
   '/palette': typeof PaletteRoute
+  '/requirements': typeof RequirementsRoute
+  '/stack': typeof StackRoute
   '/tailwind': typeof TailwindRoute
   '/api/requests': typeof ApiRequestsRouteWithChildren
   '/api/selection': typeof ApiSelectionRoute
@@ -124,6 +142,8 @@ export interface FileRouteTypes {
     | '/events'
     | '/mcp'
     | '/palette'
+    | '/requirements'
+    | '/stack'
     | '/tailwind'
     | '/api/requests'
     | '/api/selection'
@@ -137,6 +157,8 @@ export interface FileRouteTypes {
     | '/events'
     | '/mcp'
     | '/palette'
+    | '/requirements'
+    | '/stack'
     | '/tailwind'
     | '/api/requests'
     | '/api/selection'
@@ -150,6 +172,8 @@ export interface FileRouteTypes {
     | '/events'
     | '/mcp'
     | '/palette'
+    | '/requirements'
+    | '/stack'
     | '/tailwind'
     | '/api/requests'
     | '/api/selection'
@@ -164,6 +188,8 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   McpRoute: typeof McpRoute
   PaletteRoute: typeof PaletteRoute
+  RequirementsRoute: typeof RequirementsRoute
+  StackRoute: typeof StackRoute
   TailwindRoute: typeof TailwindRoute
   ApiRequestsRoute: typeof ApiRequestsRouteWithChildren
   ApiSelectionRoute: typeof ApiSelectionRoute
@@ -200,6 +226,20 @@ declare module '@tanstack/react-router' {
       path: '/palette'
       fullPath: '/palette'
       preLoaderRoute: typeof PaletteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/requirements': {
+      id: '/requirements'
+      path: '/requirements'
+      fullPath: '/requirements'
+      preLoaderRoute: typeof RequirementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stack': {
+      id: '/stack'
+      path: '/stack'
+      fullPath: '/stack'
+      preLoaderRoute: typeof StackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tailwind': {
@@ -271,6 +311,8 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   McpRoute: McpRoute,
   PaletteRoute: PaletteRoute,
+  RequirementsRoute: RequirementsRoute,
+  StackRoute: StackRoute,
   TailwindRoute: TailwindRoute,
   ApiRequestsRoute: ApiRequestsRouteWithChildren,
   ApiSelectionRoute: ApiSelectionRoute,

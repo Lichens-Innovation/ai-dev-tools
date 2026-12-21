@@ -159,6 +159,19 @@ export type DesignEvent =
       hash: string | null
     }
   | { kind: 'request'; request: SketchRequest }
+  /** A markdown document: the stack, or a requirements file (`name`, null for the stack). */
+  | {
+      kind: 'doc'
+      doc: 'requirements' | 'stack'
+      name: string | null
+      hash: string | null
+    }
+
+/** One file of design/requirements: `global`, or the page it is about. */
+export interface RequirementsDoc {
+  name: string
+  markdown: string
+}
 
 export interface DesignProject {
   root: string
@@ -238,6 +251,13 @@ export interface DesignProject {
     /** Runs the palette engine on a draft without writing anything. */
     preview: (draft: PaletteDraft) => Promise<PalettePreview>
   }
+  /** The markdown the skills write next to the pages. Read only: `to-requirements` and `select-stack` own the files. */
+  docs: {
+    /** design/requirements/<name>.md, `global` first, then by name. */
+    requirements: () => Promise<RequirementsDoc[]>
+    /** design/stack.md, null until it is written. */
+    stack: () => Promise<string | null>
+  }
   watch: (listener: (event: DesignEvent) => void) => () => void
   /** Resolves once the file watcher started by watch() is live: changes made after it are seen. */
   watching: () => Promise<void>
@@ -245,6 +265,8 @@ export interface DesignProject {
 }
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+/** The requirements that belong to no single page. */
+const GLOBAL_REQUIREMENTS = 'global'
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
 const TOKEN_NAME = /^[a-z][a-z0-9-]*$/
 const BRAND = ['primary', 'secondary', 'tertiary', 'quaternary', 'quinary']
@@ -1123,6 +1145,33 @@ export function openProject(rootDir: string): DesignProject {
     },
   }
 
+  // --- docs --------------------------------------------------------------
+
+  const docs: DesignProject['docs'] = {
+    async requirements() {
+      const names = (await filesIn('requirements'))
+        .filter((n) => n.endsWith('.md'))
+        .map((n) => n.slice(0, -'.md'.length))
+        .filter((n) => KEBAB.test(n))
+        .sort(
+          (a, b) =>
+            Number(b === GLOBAL_REQUIREMENTS) -
+              Number(a === GLOBAL_REQUIREMENTS) || a.localeCompare(b),
+        )
+      const found = await Promise.all(
+        names.map(async (name) => ({
+          name,
+          markdown: await readIfExists(
+            path.join(designDir, 'requirements', `${name}.md`),
+          ),
+        })),
+      )
+      // A file deleted since the listing is left out.
+      return found.filter((d): d is RequirementsDoc => d.markdown !== null)
+    },
+    stack: () => readIfExists(path.join(designDir, 'stack.md')),
+  }
+
   // --- watch -------------------------------------------------------------
 
   const listeners = new Set<(event: DesignEvent) => void>()
@@ -1135,6 +1184,17 @@ export function openProject(rootDir: string): DesignProject {
     } catch {
       return null
     }
+  }
+
+  function docOf(
+    file: string,
+  ): Omit<Extract<DesignEvent, { kind: 'doc' }>, 'hash'> | null {
+    const rel = path.relative(designDir, file).split(path.sep).join('/')
+    if (rel === 'stack.md') return { kind: 'doc', doc: 'stack', name: null }
+    const m = rel.match(/^requirements\/([^/]+)\.md$/)
+    return m && KEBAB.test(m[1])
+      ? { kind: 'doc', doc: 'requirements', name: m[1] }
+      : null
   }
 
   function wireframeOf(
@@ -1189,6 +1249,7 @@ export function openProject(rootDir: string): DesignProject {
     else lastHash.set(file, hash)
     const page = pageOf(file)
     const wf = wireframeOf(file)
+    const doc = docOf(file)
     const event: DesignEvent | null =
       file === inputsFile
         ? hash === null
@@ -1198,7 +1259,9 @@ export function openProject(rootDir: string): DesignProject {
           ? { ...page, hash }
           : wf
             ? { ...wf, hash }
-            : null
+            : doc
+              ? { ...doc, hash }
+              : null
     if (event) emit(event)
   }
 
@@ -1225,6 +1288,7 @@ export function openProject(rootDir: string): DesignProject {
     wireframes,
     requests,
     palette,
+    docs,
     watching: () => starting ?? Promise.resolve(),
     watch(listener) {
       listeners.add(listener)

@@ -1,0 +1,19 @@
+# to-requirements
+
+Writes the requirements of the app from its designed pages. Only you can start it.
+
+```
+/to-requirements
+/to-requirements costs and docs only
+```
+
+It reads the chosen version (`a`) of every designed page, including the notes the designer left in the HTML comments, then what the repo already documents. It asks you what is still missing (users and roles, where the data comes from, what an action really triggers, what is out of scope) and writes:
+
+- `design/requirements/global.md`: users and roles, pages and routes, shared behavior, data and integrations, the capabilities the stack must offer, quality, constraints;
+- `design/requirements/<page>.md`: behavior, the source of every displayed value, actions, states, and where the app must differ from the static page.
+
+Every requirement has a stable id (`APP-4`, `HOME-6`) that the stack file and the tasks cite. What nobody knows yet is an open question, never a guess; a default nobody confirmed is marked *(assumed)*. Run it again after a design change: it updates the files and keeps the ids.
+
+In the local studio, the **Requirements** icon in the sidebar (check boxes, right of the palette) shows the files and reloads when they change. On Claude Design the files are the same, without that page.
+
+Next: [`/select-stack`](../select-stack/README.md). The file format is in [`references/format.md`](./references/format.md).

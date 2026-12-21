@@ -6,7 +6,9 @@ import {
   Burger,
   MoonIcon,
   PaletteIcon,
+  RequirementsIcon,
   SideBySideIcon,
+  StackIcon,
   SunIcon,
   TailwindIcon,
 } from './icons'
@@ -24,7 +26,7 @@ function usePageTitle(): string {
   return pathname === '/' ? 'Design studio' : ''
 }
 
-/** The fixed bar of every page: sidebar toggle, palette and Tailwind links, title, sections, light/dark switch. */
+/** The fixed bar of every page: sidebar toggle, palette, requirements, stack and Tailwind links, title, sections, light/dark switch. */
 export function Navbar() {
   const shell = useShell()
   const palette = usePalette()
@@ -55,6 +57,17 @@ export function Navbar() {
           <PaletteIcon />
         </Link>
       )}
+      <Link
+        to="/requirements"
+        title="Requirements"
+        aria-label="Requirements"
+        className={iconLink}
+      >
+        <RequirementsIcon />
+      </Link>
+      <Link to="/stack" title="Stack" aria-label="Stack" className={iconLink}>
+        <StackIcon />
+      </Link>
       {palette?.namespace && (
         <Link
           to="/tailwind"

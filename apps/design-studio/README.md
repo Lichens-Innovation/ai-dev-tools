@@ -42,6 +42,9 @@ design/
   wireframes/<components|screens>/<kebab>/<name>.excalidraw
   requests/                     Make real requests (git-ignored)
   index.json                    the catalog
+  requirements/global.md        the app's requirements, written by /to-requirements
+  requirements/<page>.md        the requirements of one page
+  stack.md                      the stack and skeleton, written by /select-stack
 ```
 
 Pages are full HTML documents linking `../assets/project.css` (`../../assets/` for proposals/screens). A page may
@@ -49,10 +52,13 @@ load nothing but files under `design/assets`.
 
 ## The shell
 
-Every page has a navbar (sidebar toggle, palette and Tailwind links, the section shortcuts of the open page, a
+Every page has a navbar (sidebar toggle, palette, requirements, stack and Tailwind links, the section shortcuts of the open page, a
 light/dark switch, side by side), a sidebar listing the pages of `design/index.json` (each opens its proposal if
 there is one, else its reference, else its wireframes) and a palette footer. The light/dark, side-by-side, sidebar
 and footer choices are remembered per project in the browser.
+
+**Requirements** (`/requirements`, a tab for the whole app and one per page) and **Stack** (`/stack`) show the project's
+markdown documents, read only. They reload when a file changes, and name the skill to run while there is none.
 
 The footer has three tabs, and a handle on its top edge to resize it (drag, or the arrow keys; double-click for the
 default height). The active tab and the height are remembered per project, like the other choices.

@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -322,6 +322,51 @@ describe('palette preview', () => {
         overrides: {},
       }),
     ).rejects.toMatchObject({ code: 'Invalid' })
+  })
+})
+
+describe('docs', () => {
+  it('has neither requirements nor a stack at first', async () => {
+    expect(await project.docs.requirements()).toEqual([])
+    expect(await project.docs.stack()).toBeNull()
+  })
+
+  it('reads the requirements, the global file first, and the stack', async () => {
+    const dir = path.join(root, 'design/requirements')
+    await mkdir(dir)
+    await writeFile(path.join(dir, 'home.md'), '# Home')
+    await writeFile(path.join(dir, 'costs.md'), '# Costs')
+    await writeFile(path.join(dir, 'global.md'), '# App')
+    await writeFile(path.join(dir, 'Not a page.md'), 'ignored')
+    await writeFile(path.join(dir, 'notes.txt'), 'ignored')
+    await writeFile(path.join(root, 'design/stack.md'), '# Stack')
+    expect(await project.docs.requirements()).toEqual([
+      { name: 'global', markdown: '# App' },
+      { name: 'costs', markdown: '# Costs' },
+      { name: 'home', markdown: '# Home' },
+    ])
+    expect(await project.docs.stack()).toBe('# Stack')
+  })
+
+  it('emits when a document is written or deleted', async () => {
+    const events: DesignEvent[] = []
+    project.watch((e) => events.push(e))
+    await project.watching()
+    const file = path.join(root, 'design/stack.md')
+    await writeFile(file, '# Stack')
+    await expect.poll(() => events.length, { timeout: 5000 }).toBe(1)
+    expect(events[0]).toMatchObject({ kind: 'doc', doc: 'stack', name: null })
+    await mkdir(path.join(root, 'design/requirements'))
+    await writeFile(path.join(root, 'design/requirements/home.md'), '# Home')
+    await expect.poll(() => events.length, { timeout: 5000 }).toBe(2)
+    expect(events[1]).toMatchObject({
+      kind: 'doc',
+      doc: 'requirements',
+      name: 'home',
+    })
+    await rm(file)
+    await expect.poll(() => events.length, { timeout: 5000 }).toBe(3)
+    expect(events[2]).toMatchObject({ doc: 'stack', hash: null })
   })
 })
 

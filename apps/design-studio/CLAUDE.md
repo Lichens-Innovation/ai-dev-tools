@@ -16,7 +16,7 @@ One deep module, `src/server/design-project.ts` (`openProject(root)`), holds all
 
 | File                                          | What it does                                                                                                           |
 | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `server/design-project.ts`                    | `openProject`: `pages`, `palette`, `watch`. Errors are `Conflict`, `NotFound`, `Invalid` (`errors.ts`)                 |
+| `server/design-project.ts`                    | `openProject`: `pages`, `palette`, `docs`, `watch`. Errors are `Conflict`, `NotFound`, `Invalid` (`errors.ts`)         |
 | `server/page-html.ts`                         | Checks a page loads only from `design/assets`; rebases asset links for `proposals/screens`                             |
 | `server/native-import.mjs`                    | Node's own `import()` for the project's `palette.ts` (Vite cannot transform it)                                        |
 | `server/selection.ts`                         | In-memory editor selection: the browser pushes, MCP `get_selection` reads. Not part of DesignProject                   |
@@ -27,6 +27,7 @@ One deep module, `src/server/design-project.ts` (`openProject(root)`), holds all
 | `palette/theme.ts`                            | Themes an iframe (`data-theme`, `color-scheme`, draft css) or scopes the css for the studio's own pages                |
 | `studio/shell-state.tsx`                      | `ShellProvider`: mode, side by side, sidebar, footer tab and height, remembered in localStorage per project            |
 | `components/shell/`                           | Navbar, sidebar, page frame (one iframe per mode), palette footer with its Inspect tab (`inspect-tab`, `token-select`) |
+| `docs/doc-link.ts`, `components/docs/`        | `/requirements` and `/stack`: relative links of the markdown to studio routes (pure), `Markdown` (react-markdown)      |
 | `components/palette/`, `components/tailwind/` | The `/palette` and `/tailwind` pages                                                                                   |
 | `server/render.ts`                            | Safe static serving of `design/` for `/render/*`                                                                       |
 | `inspector/`                                  | Token trace over the iframe CSSOM (`trace.ts`, pure), click picker, selection push to `/api/selection`                 |
@@ -40,6 +41,7 @@ Rules of `DesignProject`:
 - Pages are addressed by `{kind, name}` with `name` kebab-case, never by path. Nothing escapes `design/`.
 - References are read only: there is no write for them. Proposals are written by `saveProposal` against a `baseHash` (stale = `Conflict`) or by `createAlternate`.
 - A proposal has versions: `a` is the proposal (`<name>.html`, the implement-design target), `b`..`z` are alternates (`<name>.<v>.html`). `promote` swaps an alternate with `a`; `discard` deletes an alternate, never `a`.
+- `docs` (`design/requirements/*.md`, `design/stack.md`) is read only: the plugin's `to-requirements` and `select-stack` skills write the files. `global` is listed first.
 - Writes are atomic (tmp + rename). The watcher ignores `*.tmp`.
 - `palette.save` imports the project's own `palette.ts` (manifest `palette.script`) and calls its exported functions, in the order its CLI does. If `palette.ts` changes its CLI flow, mirror it.
 - The filesystem and `palette.ts` are used directly, with no ports. Tests copy `test/fixtures/project` to a temp dir.

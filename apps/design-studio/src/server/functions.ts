@@ -57,6 +57,14 @@ export const getShell = createServerFn({ method: 'GET' }).handler(async () => ({
   palette: await readPalette(),
 }))
 
+export const getRequirements = createServerFn({ method: 'GET' }).handler(() =>
+  getStudio().project.docs.requirements(),
+)
+
+export const getStack = createServerFn({ method: 'GET' }).handler(() =>
+  getStudio().project.docs.stack(),
+)
+
 export const getPalette = createServerFn({ method: 'GET' }).handler(() =>
   readPalette(),
 )
