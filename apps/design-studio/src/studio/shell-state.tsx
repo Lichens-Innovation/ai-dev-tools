@@ -7,6 +7,12 @@ import {
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
+import {
+  isInteractShortcut,
+  normalizeInteract,
+  otherInteract,
+} from '#/inspector/interact'
+import type { Interact } from '#/inspector/interact'
 import type { Mode } from '#/palette/draft'
 
 /** Below this width the sidebar covers the page instead of pushing it. */
@@ -27,9 +33,12 @@ interface Prefs {
   footerTab: FooterTab
   /** The footer body's height in px, or null for the default. */
   footerHeight: number | null
+  /** Inspect picks elements on click; Play leaves the page's own interactions alone. */
+  interact: Interact
 }
 
 const DEFAULTS: Prefs = {
+  interact: 'inspect',
   mode: 'light',
   sideBySide: false,
   sidebar: true,
@@ -66,6 +75,7 @@ interface ShellState extends Prefs {
   ready: boolean
   wide: boolean
   setMode: (mode: Mode) => void
+  setInteract: (interact: Interact) => void
   setSideBySide: (on: boolean) => void
   setSidebar: (open: boolean) => void
   setFooterOpen: (open: boolean) => void
@@ -105,6 +115,7 @@ export function ShellProvider({
       ...DEFAULTS,
       ...saved,
       mode: saved.mode === 'dark' ? 'dark' : 'light',
+      interact: normalizeInteract(saved.interact),
       // `advanced` was the earlier name of the Full palette view.
       footerTab: FOOTER_TABS.includes(saved.footerTab as FooterTab)
         ? (saved.footerTab as FooterTab)
@@ -150,6 +161,18 @@ export function ShellProvider({
     [root],
   )
 
+  // Alt+Shift+P switches Inspect/Play (the page frames forward the same key from inside the iframe).
+  const interact = prefs.interact
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!isInteractShortcut(e)) return
+      e.preventDefault()
+      update({ interact: otherInteract(interact) })
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [interact, update])
+
   const value = useMemo<ShellState>(
     () => ({
       ...prefs,
@@ -160,6 +183,7 @@ export function ShellProvider({
       ready,
       wide,
       setMode: (mode) => update({ mode }),
+      setInteract: (next) => update({ interact: next }),
       setSideBySide: (sideBySide) => update({ sideBySide }),
       setSidebar: (sidebar) => update({ sidebar }),
       setFooterOpen: (footerOpen) => update({ footerOpen }),

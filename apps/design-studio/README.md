@@ -82,6 +82,22 @@ The bar above a page switches between its three views:
   letter) and **Discard** deletes it. Only the proposal (A) is what `/implement-design` implements.
 - **Wireframes**: Excalidraw drawings of the page, where you try things yourself (see below).
 
+## Inspect and Play
+
+The navbar has an **Inspect / Play** switch next to light/dark and side by side (shortcut **Alt+Shift+P**, also from
+inside the page; the pressed button shows the current mode). It is remembered per project in the browser.
+
+- **Inspect** (the default): a click picks the element (see below).
+- **Play**: clicks and keys reach the page untouched, so `<details>`/`<summary>`, buttons, `:hover`, `:focus-visible`,
+  form fields and `#id` anchors behave as in a browser. Nothing is picked or outlined, the footer does not move, and MCP
+  `get_selection` returns nothing (not even the page). The footer hides its **Inspect** tab and shows Palette instead
+  (Inspect comes back, selected again, when you return to Inspect mode). Links to anywhere but an `#id` of the page, and form submits,
+  are cancelled.
+
+Pages stay script-free: `/render` sends `script-src 'none'`, and the iframe has no `sandbox` attribute (the studio
+themes and inspects it through its same-origin document, which a sandbox without `allow-same-origin` would break).
+Play only stops intercepting; it never runs page scripts.
+
 ## Token inspector
 
 Click an element in a reference or a proposal: the footer's **Inspect** tab shows its token trace, a full-width table.

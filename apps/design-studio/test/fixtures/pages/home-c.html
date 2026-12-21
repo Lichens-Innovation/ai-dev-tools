@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Racinette instances</title>
+<link rel="stylesheet" href="../../assets/project.css">
+<style data-studio>
+#app{min-height:100%;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:var(--text-base);line-height:1.5}
+#app *{box-sizing:border-box}
+#topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-md);padding:var(--spacing-md) var(--spacing-lg);border-block-end:1px solid var(--border);background:var(--bg-elevated)}
+#brand{font-size:var(--text-base);font-weight:600;margin:0}
+#brand span{color:var(--text-muted);font-weight:400}
+#refresh{font:inherit;font-size:var(--text-sm);padding:var(--spacing-sm) var(--spacing-md);min-height:2.5rem;border:1px solid var(--border-input);border-radius:var(--radius-md);background:var(--bg-elevated);color:var(--text);cursor:pointer}
+#main{max-width:64rem;margin-inline:auto;padding:var(--spacing-lg);display:flex;flex-direction:column;gap:var(--spacing-lg)}
+#title{font-size:var(--text-xl);line-height:1.2;letter-spacing:-0.02em;margin:0;font-weight:600}
+#lede{margin:var(--spacing-xs) 0 0;color:var(--text-muted);font-size:var(--text-sm)}
+#list{display:flex;flex-direction:column;gap:var(--spacing-sm);margin:0;padding:0;list-style:none}
+#list h2{font-size:var(--text-lg);margin:0 0 var(--spacing-md);font-weight:600;line-height:1.3}
+.inst{background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius-md)}
+.inst>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,2fr) auto;align-items:center;gap:var(--spacing-md);padding:var(--spacing-md);cursor:pointer;border-radius:var(--radius-md)}
+.inst>summary::-webkit-details-marker{display:none}
+.inst>summary:focus-visible{outline:2px solid var(--focus-ring);outline-offset:2px}
+.inst>summary:hover{background:var(--bg-hover)}
+.name{min-width:0;display:flex;flex-direction:column}
+.name strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name small{font-size:var(--text-sm);color:var(--text-muted);font-family:var(--font-mono)}
+.status{display:inline-flex;align-items:center;gap:var(--spacing-xs);font-size:var(--text-sm);font-weight:600;padding:var(--spacing-xs) var(--spacing-sm);border-radius:var(--radius-sm);white-space:nowrap}
+.status.ok{background:var(--success-bg);color:var(--success-text)}
+.status.warn{background:var(--warning-bg);color:var(--warning-text)}
+.status.bad{background:var(--danger-bg);color:var(--danger-text)}
+.status.off{background:var(--bg-inset);color:var(--text-muted)}
+.tags{display:flex;flex-wrap:wrap;gap:var(--spacing-xs);min-width:0}
+.tag{font-size:var(--text-sm);padding:0 var(--spacing-sm);border-radius:var(--radius-sm);background:var(--primary-bg);color:var(--primary-text);border:1px solid var(--primary-border)}
+.toggle{display:inline-flex;align-items:center;gap:var(--spacing-xs);font-size:var(--text-sm);color:var(--text);padding:var(--spacing-xs) var(--spacing-sm);border:1px solid var(--border-input);border-radius:var(--radius-md);min-height:2.25rem;white-space:nowrap}
+.toggle .chev{display:inline-block;transition:transform .15s}
+.toggle .less{display:none}
+.inst[open] .toggle .more{display:none}
+.inst[open] .toggle .less{display:inline}
+.inst[open] .toggle .chev{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.toggle .chev{transition:none}}
+.detail{margin:0;padding:var(--spacing-md);border-block-start:1px solid var(--border);background:var(--bg-inset);border-radius:0 0 var(--radius-md) var(--radius-md);display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:var(--spacing-md)}
+.detail div{min-width:0}
+.detail dt{font-size:var(--text-sm);color:var(--text-muted)}
+.detail dd{margin:0;font-family:var(--font-mono);font-size:var(--text-sm);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.detail .note{grid-column:1/-1;font-family:var(--font-sans);color:var(--danger-text)}
+@media (max-width:48rem){
+ .inst>summary{grid-template-columns:minmax(0,1fr) auto}
+ .inst>summary .tags{grid-column:1/-1;order:3}
+ .inst>summary .toggle{grid-column:1/-1;order:4;justify-content:center}
+ #main{padding:var(--spacing-md)}
+ #topbar{padding-inline:var(--spacing-md)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+ <header id="topbar">
+  <p id="brand">bxl-racinette <span>/ AWS monitor</span></p>
+  <button id="refresh" type="button">Refresh now</button>
+ </header>
+ <main id="main">
+  <div>
+   <h1 id="title">Instances</h1>
+   <p id="lede">Last checked 2 minutes ago. Sample data.</p>
+  </div>
+  <section aria-labelledby="list-h">
+   <h2 id="list-h" style="font-size:var(--text-lg);margin:0 0 var(--spacing-md);font-weight:600">All instances</h2>
+   <div id="list" style="display:flex;flex-direction:column;gap:var(--spacing-sm)">
+
+    <details class="inst" open>
+     <summary>
+      <span class="name"><strong>bxl-dev-app-01</strong><small>i-0a1b2c3d4e5f60001</small></span>
+      <span class="status ok"><span aria-hidden="true">●</span> Running</span>
+      <span class="tags"><span class="tag">Noa</span><span class="tag">Yvan</span></span>
+      <span class="toggle"><span class="chev" aria-hidden="true">▾</span><span class="more">Show details</span><span class="less">Hide details</span></span>
+     </summary>
+     <dl class="detail">
+      <div><dt>Type</dt><dd>t3.medium</dd></div>
+      <div><dt>Region</dt><dd>eu-west-3</dd></div>
+      <div><dt>Private IP</dt><dd>10.0.12.34</dd></div>
+      <div><dt>Uptime</dt><dd>14 d 6 h</dd></div>
+      <div><dt>CPU</dt><dd>23 %</dd></div>
+      <div><dt>Memory</dt><dd>61 %</dd></div>
+      <div><dt>Disk</dt><dd>48 %</dd></div>
+      <div><dt>Last check</dt><dd>2 min ago</dd></div>
+     </dl>
+    </details>
+
+    <details class="inst" open>
+     <summary>
+      <span class="name"><strong>bxl-demo-app-01</strong><small>i-0a1b2c3d4e5f60002</small></span>
+      <span class="status bad"><span aria-hidden="true">▲</span> Unreachable</span>
+      <span class="tags"><span class="tag">Noa</span></span>
+      <span class="toggle"><span class="chev" aria-hidden="true">▾</span><span class="more">Show details</span><span class="less">Hide details</span></span>
+     </summary>
+     <dl class="detail">
+      <div><dt>Type</dt><dd>t3.large</dd></div>
+      <div><dt>Region</dt><dd>eu-west-3</dd></div>
+      <div><dt>Private IP</dt><dd>10.0.12.58</dd></div>
+      <div><dt>Uptime</dt><dd>unknown</dd></div>
+      <div><dt>CPU</dt><dd>n/a</dd></div>
+      <div><dt>Memory</dt><dd>n/a</dd></div>
+      <div><dt>Disk</dt><dd>n/a</dd></div>
+      <div><dt>Last check</dt><dd>38 min ago</dd></div>
+      <div class="note">No heartbeat for 38 minutes. Check the instance in the AWS console, then refresh.</div>
+     </dl>
+    </details>
+
+    <details class="inst">
+     <summary>
+      <span class="name"><strong>bxl-staging-app-01</strong><small>i-0a1b2c3d4e5f60003</small></span>
+      <span class="status warn"><span aria-hidden="true">◆</span> High memory</span>
+      <span class="tags"><span class="tag">Noa</span><span class="tag">Yvan</span><span class="tag">Reports</span></span>
+      <span class="toggle"><span class="chev" aria-hidden="true">▾</span><span class="more">Show details</span><span class="less">Hide details</span></span>
+     </summary>
+     <dl class="detail">
+      <div><dt>Type</dt><dd>t3.large</dd></div>
+      <div><dt>Region</dt><dd>eu-west-3</dd></div>
+      <div><dt>Private IP</dt><dd>10.0.14.7</dd></div>
+      <div><dt>Uptime</dt><dd>3 d 2 h</dd></div>
+      <div><dt>CPU</dt><dd>41 %</dd></div>
+      <div><dt>Memory</dt><dd>92 %</dd></div>
+      <div><dt>Disk</dt><dd>55 %</dd></div>
+      <div><dt>Last check</dt><dd>1 min ago</dd></div>
+     </dl>
+    </details>
+
+    <details class="inst">
+     <summary>
+      <span class="name"><strong>bxl-prod-app-01</strong><small>i-0a1b2c3d4e5f60004</small></span>
+      <span class="status ok"><span aria-hidden="true">●</span> Running</span>
+      <span class="tags"><span class="tag">Noa</span><span class="tag">Yvan</span></span>
+      <span class="toggle"><span class="chev" aria-hidden="true">▾</span><span class="more">Show details</span><span class="less">Hide details</span></span>
+     </summary>
+     <dl class="detail">
+      <div><dt>Type</dt><dd>m5.xlarge</dd></div>
+      <div><dt>Region</dt><dd>eu-west-3</dd></div>
+      <div><dt>Private IP</dt><dd>10.0.20.15</dd></div>
+      <div><dt>Uptime</dt><dd>62 d 9 h</dd></div>
+      <div><dt>CPU</dt><dd>18 %</dd></div>
+      <div><dt>Memory</dt><dd>44 %</dd></div>
+      <div><dt>Disk</dt><dd>37 %</dd></div>
+      <div><dt>Last check</dt><dd>1 min ago</dd></div>
+     </dl>
+    </details>
+
+    <details class="inst">
+     <summary>
+      <span class="name"><strong>bxl-sandbox-01</strong><small>i-0a1b2c3d4e5f60005</small></span>
+      <span class="status off"><span aria-hidden="true">■</span> Stopped</span>
+      <span class="tags"><span class="tag">Yvan</span></span>
+      <span class="toggle"><span class="chev" aria-hidden="true">▾</span><span class="more">Show details</span><span class="less">Hide details</span></span>
+     </summary>
+     <dl class="detail">
+      <div><dt>Type</dt><dd>t3.small</dd></div>
+      <div><dt>Region</dt><dd>eu-west-3</dd></div>
+      <div><dt>Private IP</dt><dd>10.0.16.90</dd></div>
+      <div><dt>Uptime</dt><dd>stopped</dd></div>
+      <div><dt>Last check</dt><dd>1 min ago</dd></div>
+     </dl>
+    </details>
+   </div>
+  </section>
+ </main>
+</div>
+</body>
+</html>

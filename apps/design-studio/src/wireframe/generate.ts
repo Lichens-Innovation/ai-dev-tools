@@ -75,6 +75,7 @@ const LINK = '#1971c2'
 const FILL = '#a5d8ff'
 const SURFACE = '#f1f3f5'
 const IMAGE = '#ced4da'
+const BADGE = '#e5dbff'
 
 const INLINE = new Set([
   'A',
@@ -132,33 +133,31 @@ const clampFont = (px: number) =>
 
 const textOf = (el: Element) => el.textContent.replace(/\s+/g, ' ').trim()
 
-/** Text cut into lines that fit the box (an approximate hand-font width), the last one ellipsised when it overflows. */
+/**
+ * Text wrapped to the box, never cut: a box that holds one line of the page keeps the text on one line, and a word is
+ * never shortened or dropped (a long one just overflows its line). The font's width is only estimated, so a wrong
+ * guess costs a line break, never a lost character.
+ */
 export function fitText(
   text: string,
   width: number,
   height: number,
   fontSize: number,
 ): string {
-  const perLine = Math.max(4, Math.floor(width / (fontSize * 0.55)))
-  const maxLines = Math.max(1, Math.floor(height / (fontSize * 1.25)))
+  // One line with its padding is under ~2.5em, two lines over ~3.5em.
+  if (height < fontSize * 3.2) return text
+  const perLine = Math.max(4, Math.floor(width / (fontSize * 0.6)))
   const lines: string[] = []
   let line = ''
   for (const word of text.split(' ')) {
     const next = line ? `${line} ${word}` : word
-    if (next.length <= perLine) line = next
+    if (next.length <= perLine || !line) line = next
     else {
-      if (line) lines.push(line)
-      line = word.length > perLine ? `${word.slice(0, perLine - 1)}…` : word
+      lines.push(line)
+      line = word
     }
   }
   if (line) lines.push(line)
-  if (lines.length > maxLines) {
-    const kept = lines.slice(0, maxLines)
-    const last = kept[maxLines - 1]
-    kept[maxLines - 1] =
-      last.length >= perLine ? `${last.slice(0, perLine - 1)}…` : `${last}…`
-    return kept.join('\n')
-  }
   return lines.join('\n')
 }
 
@@ -196,10 +195,6 @@ const isCheck = (el: Element) =>
   el.tagName === 'INPUT' &&
   ['checkbox', 'radio'].includes((el.getAttribute('type') ?? '').toLowerCase())
 
-/** Text held directly (not in a block child): the element is a text leaf when all its children are inline. */
-const isTextLeaf = (el: Element) =>
-  textOf(el) !== '' && [...el.children].every((c) => INLINE.has(c.tagName))
-
 export function generateWireframe(
   doc: Document,
   probe: Probe,
@@ -217,6 +212,96 @@ export function generateWireframe(
   const body = doc.body
   const page = probe.box(body)
   const pageArea = Math.max(1, options.width * Math.max(page.height, 1))
+
+  /** What the person can see: not hidden by css, and not the body of a closed <details>. */
+  const shown = (el: Element): boolean => {
+    if (SKIP.has(el.tagName)) return false
+    const parent = el.parentElement
+    if (
+      parent?.tagName === 'DETAILS' &&
+      !parent.hasAttribute('open') &&
+      el.tagName !== 'SUMMARY'
+    )
+      return false
+    const look = probe.look(el)
+    return (
+      look.display !== 'none' &&
+      look.visibility !== 'hidden' &&
+      look.opacity !== 0
+    )
+  }
+
+  /** The visible text of an element, with a space wherever the page lays two things apart (never glued, never hidden). */
+  const visibleText = (el: Element): string => {
+    let out = ''
+    for (const node of el.childNodes) {
+      if (node.nodeType === 3) out += node.textContent ?? ''
+      else if (node.nodeType === 1) {
+        const child = node as Element
+        if (child.tagName === 'BR') out += ' '
+        else if (shown(child)) {
+          const inline = probe.look(child).display === 'inline'
+          out += inline ? visibleText(child) : ` ${visibleText(child)} `
+        }
+      }
+    }
+    return out.replace(/\s+/g, ' ').trim()
+  }
+
+  const decorated = (el: Element) => {
+    const look = probe.look(el)
+    return (
+      !transparent(look.backgroundColor) ||
+      look.backgroundImage !== 'none' ||
+      look.borderWidth > 0
+    )
+  }
+
+  /** Only inline, undecorated children in a flow: text that reads as one run, not as a row of separate things. */
+  const isTextLeaf = (el: Element, look: Look) =>
+    visibleText(el) !== '' &&
+    !/flex|grid/.test(look.display) &&
+    [...el.children]
+      .filter(shown)
+      .every((c) => INLINE.has(c.tagName) && !decorated(c))
+
+  // Containers being drawn: what their children cover, so a container that is too small grows to hold them.
+  const open: { index: number; extent: Box }[] = []
+  const cover = (a: Box, b: Box): Box => {
+    const x = Math.min(a.x, b.x)
+    const y = Math.min(a.y, b.y)
+    return {
+      x,
+      y,
+      width: Math.max(a.x + a.width, b.x + b.width) - x,
+      height: Math.max(a.y + a.height, b.y + b.height) - y,
+    }
+  }
+  const reach = (box: Box) => {
+    for (const c of open) c.extent = cover(c.extent, box)
+  }
+  const close = () => {
+    const done = open.pop()
+    if (!done) return
+    const s = skeletons[done.index]
+    const own: Box = {
+      x: s.x,
+      y: s.y,
+      width: s.width ?? 0,
+      height: s.height ?? 0,
+    }
+    const grown = cover(own, done.extent)
+    if (
+      grown.x !== own.x ||
+      grown.y !== own.y ||
+      grown.width !== own.width ||
+      grown.height !== own.height
+    ) {
+      Object.assign(s, grown)
+      s.customData.source.origin = { ...grown }
+    }
+    reach(grown)
+  }
 
   const add = (
     el: Element | null,
@@ -250,6 +335,7 @@ export function generateWireframe(
       customData: { source },
     })
     generated.push({ id, selector: source.selector })
+    reach(box)
     return id
   }
 
@@ -290,14 +376,8 @@ export function generateWireframe(
     groups: string[],
     inLink: boolean,
   ) => {
-    if (SKIP.has(el.tagName) || truncated) return
+    if (truncated || !shown(el)) return
     const look = probe.look(el)
-    if (
-      look.display === 'none' ||
-      look.visibility === 'hidden' ||
-      look.opacity === 0
-    )
-      return
     const box = probe.box(el)
     const children = () => {
       for (const child of el.children)
@@ -386,9 +466,49 @@ export function generateWireframe(
       )
       return
     }
-    if (isButton(el) || (el.tagName === 'A' && hasFill)) {
+    // A small decorated run of text: a badge or tag (filled) gets a pill, an outlined control in a link or summary a
+    // button. Never a plain box with loose text on top.
+    const ownText = visibleText(el)
+    const compact =
+      el !== body &&
+      ownText !== '' &&
+      box.height <= 44 &&
+      box.width <= 320 &&
+      !SEMANTIC.has(el.tagName) &&
+      [...el.children].filter(shown).every((c) => INLINE.has(c.tagName))
+    const outlined =
+      compact &&
+      !hasFill &&
+      look.borderWidth > 0 &&
+      el.closest('summary, a, label, [role=button]') !== null
+    const pill = compact && hasFill && !isButton(el) && el.tagName !== 'A'
+
+    if (pill) {
+      const size = clampFont(look.fontSize)
+      add(
+        el,
+        box,
+        {
+          type: 'rectangle',
+          width: box.width,
+          height: box.height,
+          strokeColor: INK,
+          roundness: { type: 2 },
+          backgroundColor: BADGE,
+          fillStyle: 'solid',
+          groupIds: groups,
+          label: {
+            text: fitText(ownText, box.width - 8, box.height, size),
+            fontSize: size,
+          },
+        },
+        { text: ownText },
+      )
+      return
+    }
+    if (isButton(el) || (el.tagName === 'A' && hasFill) || outlined) {
       const label =
-        textOf(el) ||
+        ownText ||
         el.getAttribute('aria-label') ||
         el.getAttribute('value') ||
         ''
@@ -422,14 +542,22 @@ export function generateWireframe(
       return
     }
 
+    // A box is drawn only when the page paints it (a fill, a border or a shadow). A section, main or div that only
+    // lays its content out is invisible there, so it is invisible here too.
     const boxLike =
       hasFill ||
       look.borderWidth > 0 ||
-      (look.boxShadow !== 'none' && look.boxShadow !== '') ||
-      SEMANTIC.has(el.tagName)
+      (look.boxShadow !== 'none' && look.boxShadow !== '')
     const coversPage =
       box.width >= options.width - 2 && box.height >= page.height - 2
+    // A band that spans its parent edge to edge (a header, a card's detail area) is square there, not a second card.
+    const flush =
+      Math.abs(box.x - parent.x) <= 2 &&
+      Math.abs(box.x + box.width - (parent.x + parent.width)) <= 2 &&
+      ((el.parentElement !== null && decorated(el.parentElement)) ||
+        parent.width >= options.width - 2)
     let inner = groups
+    let opened = false
     if (el !== body && boxLike && !near(box, parent) && !coversPage) {
       const group =
         box.width * box.height <= pageArea * 0.5 ? nextId() : undefined
@@ -441,36 +569,41 @@ export function generateWireframe(
           width: box.width,
           height: box.height,
           strokeColor: INK,
-          roundness: { type: 3 },
+          roundness: flush ? null : { type: 3 },
           groupIds: groups,
           ...(hasFill ? { backgroundColor: SURFACE, fillStyle: 'solid' } : {}),
         },
         group ? { group } : {},
       )
       if (id && group) inner = [group, ...groups]
+      if (id) {
+        open.push({ index: skeletons.length - 1, extent: { ...box } })
+        opened = true
+      }
     }
 
-    if (isTextLeaf(el)) {
+    if (isTextLeaf(el, look)) {
       textShape(
         el,
         box,
-        textOf(el),
+        ownText,
         look,
         inner,
         inLink || el.tagName === 'A' ? LINK : INK,
       )
-      return
+    } else {
+      // Mixed content: text held directly next to other children, drawn per text node.
+      for (const node of el.childNodes) {
+        if (node.nodeType !== 3) continue
+        const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim()
+        const at = text ? probe.textBox(node as Text) : null
+        if (at && at.width >= 2)
+          textShape(el, at, text, look, inner, inLink ? LINK : INK)
+      }
+      for (const child of el.children)
+        walk(child, box, inner, inLink || el.tagName === 'A')
     }
-    // Mixed content: text held directly next to block children, drawn per text node.
-    for (const node of el.childNodes) {
-      if (node.nodeType !== 3) continue
-      const text = (node.textContent ?? '').replace(/\s+/g, ' ').trim()
-      const at = text ? probe.textBox(node as Text) : null
-      if (at && at.width >= 2)
-        textShape(el, at, text, look, inner, inLink ? LINK : INK)
-    }
-    for (const child of el.children)
-      walk(child, box, inner, inLink || el.tagName === 'A')
+    if (opened) close()
   }
 
   for (const child of body.children) walk(child, page, [], false)

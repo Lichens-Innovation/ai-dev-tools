@@ -451,6 +451,13 @@ export function PaletteFooter() {
   }
   const bodyHeight = dragHeight ?? shell.footerHeight
 
+  // Nothing is picked in Play: no Inspect tab, and the Palette one shows instead. The saved tab is kept, so going back
+  // to Inspect brings the Inspect tab back.
+  const playing = shell.interact === 'play'
+  const tab: FooterTab =
+    playing && shell.footerTab === 'inspect' ? 'palette' : shell.footerTab
+  const tabs = TAB_LABELS.filter(([id]) => !(playing && id === 'inspect'))
+
   if (!pal) return null
   const saving = pal.status.kind === 'saving'
 
@@ -500,13 +507,13 @@ export function PaletteFooter() {
           aria-label="Footer views"
           className="flex flex-none gap-1"
         >
-          {TAB_LABELS.map(([id, name, hint]) => (
+          {tabs.map(([id, name, hint]) => (
             <button
               key={id}
               type="button"
               role="tab"
               id={`ds-tab-${id}`}
-              aria-selected={shell.footerOpen && shell.footerTab === id}
+              aria-selected={shell.footerOpen && tab === id}
               aria-controls="ds-footer-body"
               title={hint}
               onClick={() => {
@@ -544,7 +551,7 @@ export function PaletteFooter() {
           ref={body}
           id="ds-footer-body"
           role="tabpanel"
-          aria-labelledby={`ds-tab-${shell.footerTab}`}
+          aria-labelledby={`ds-tab-${tab}`}
           className="overflow-y-auto border-t border-(--line) px-4 pt-1 pb-4"
           style={
             bodyHeight === null
@@ -552,15 +559,13 @@ export function PaletteFooter() {
               : { height: bodyHeight, maxHeight: '80vh' }
           }
         >
-          {shell.footerTab === 'inspect' ? (
+          {tab === 'inspect' ? (
             <InspectTab pal={pal} />
           ) : (
             <>
               <InputRows pal={pal} mode={shell.mode} />
               <TokenRows pal={pal} />
-              {shell.footerTab === 'full' && (
-                <GeneratedRows pal={pal} mode={shell.mode} />
-              )}
+              {tab === 'full' && <GeneratedRows pal={pal} mode={shell.mode} />}
               <p className="mt-2.5 text-[13px] text-(--ink-3)">
                 Editing the <b>{shell.mode}</b> mode value of each input (the
                 navbar switch picks the mode); token values apply to both modes.

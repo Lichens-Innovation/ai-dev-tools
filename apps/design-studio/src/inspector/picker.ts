@@ -9,7 +9,12 @@ const MARK = 'data-ds-picked'
  */
 const attached = new WeakSet<Document>()
 
-export function attachPicker(doc: Document, onPick: (p: Picked) => void) {
+export function attachPicker(
+  doc: Document,
+  onPick: (p: Picked) => void,
+  /** Read at each click: false (Play) lets the click through to the page untouched. */
+  isActive: () => boolean = () => true,
+) {
   if (attached.has(doc)) return
   attached.add(doc)
   const style = doc.createElement('style')
@@ -18,6 +23,7 @@ export function attachPicker(doc: Document, onPick: (p: Picked) => void) {
   doc.addEventListener(
     'click',
     (event) => {
+      if (!isActive()) return
       const target = event.target as Element | null
       if (target?.nodeType !== 1) return
       event.preventDefault()
@@ -32,6 +38,11 @@ export function attachPicker(doc: Document, onPick: (p: Picked) => void) {
 function mark(doc: Document, target: Element) {
   doc.querySelectorAll(`[${MARK}]`).forEach((el) => el.removeAttribute(MARK))
   target.setAttribute(MARK, '')
+}
+
+/** Removes the selection outline (entering Play). */
+export function clearMark(doc: Document) {
+  doc.querySelectorAll(`[${MARK}]`).forEach((el) => el.removeAttribute(MARK))
 }
 
 /** Picks the element at `selector` again (the page reloaded after a swap). Null when it is gone. */

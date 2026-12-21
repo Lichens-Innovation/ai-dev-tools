@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Picked } from '#/inspector/pick'
-import { attachPicker, repick } from '#/inspector/picker'
+import {
+  guardNavigation,
+  isInteractShortcut,
+  otherInteract,
+} from '#/inspector/interact'
+import { attachPicker, clearMark, repick } from '#/inspector/picker'
 import { isEmpty } from '#/palette/draft'
 import type { Mode } from '#/palette/draft'
 import { usePalette } from '#/palette/palette-state'
@@ -8,6 +13,8 @@ import { themeDocument } from '#/palette/theme'
 import { onStudioMessage } from '#/studio-events'
 import { useShell } from '#/studio/shell-state'
 import { useNavSections } from '#/studio/use-nav-sections'
+
+const wired = new WeakSet<Document>()
 
 export type Variant = 'reference' | 'proposal'
 export interface PageRef {
@@ -55,6 +62,8 @@ export function PageFrame({
   const reselectRef = useRef(reselect)
   reselectRef.current = reselect
   const shell = useShell()
+  const playRef = useRef(shell.interact === 'play')
+  playRef.current = shell.interact === 'play'
   const palette = usePalette()
   const frames = useRef(new Map<Mode, HTMLIFrameElement>())
   const [loaded, setLoaded] = useState(0)
@@ -66,14 +75,36 @@ export function PageFrame({
     if (doc?.documentElement) themeDocument(doc, mode, css)
   }
 
+  /** The picker (Inspect), the navigation guard and the mode shortcut of a loaded page; each attaches once. */
+  const wire = (doc: Document) => {
+    if (onPick) attachPicker(doc, onPick, () => !playRef.current)
+    if (wired.has(doc)) return
+    wired.add(doc)
+    guardNavigation(doc, () => playRef.current)
+    doc.addEventListener('keydown', (e) => {
+      if (!isInteractShortcut(e)) return
+      e.preventDefault()
+      shellRef.current.setInteract(otherInteract(shellRef.current.interact))
+    })
+  }
+  const shellRef = useRef(shell)
+  shellRef.current = shell
+
   // A frame can finish loading before the page hydrates, so its onLoad never reaches us: pick up such frames here.
   useEffect(() => {
-    if (!onPick) return
     frames.current.forEach((frame) => {
       const doc = frame.contentDocument
-      if (doc?.readyState === 'complete') attachPicker(doc, onPick)
+      if (doc?.readyState === 'complete') wire(doc)
     })
   }, [])
+
+  // Entering Play drops the selection outline.
+  useEffect(() => {
+    if (shell.interact !== 'play') return
+    frames.current.forEach((frame) => {
+      if (frame.contentDocument) clearMark(frame.contentDocument)
+    })
+  }, [shell.interact])
 
   // Re-theme on every change of mode, view or draft (a frame that is still loading is themed by its onLoad).
   useEffect(() => {
@@ -127,10 +158,11 @@ export function PageFrame({
               apply(mode)
               setLoaded((n) => n + 1)
               const doc = e.currentTarget.contentDocument
-              if (!onPick || !doc) return
-              attachPicker(doc, onPick)
+              if (!doc) return
+              wire(doc)
+              if (!onPick) return
               const selector = reselectRef.current
-              if (selector && mode === modes[0]) {
+              if (selector && mode === modes[0] && !playRef.current) {
                 const again = repick(doc, selector)
                 if (again) onPick(again)
               }
