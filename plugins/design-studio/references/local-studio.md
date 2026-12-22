@@ -16,6 +16,14 @@ that backend. The operations the skills call are in [`backends/local.md`](./back
 | `design/index.json`                                                     | `capture.mjs`                          | The catalog: one row per captured page            |
 | `design/wireframes/<components\|screens>/<name>/<wireframe>.excalidraw` | the studio (Wireframes view)           | A page's wireframes (Excalidraw JSON)             |
 | `design/requests/<id>.json`, `<id>.png`                                 | the studio (Make real)                 | A request for Claude: git-ignored, ids and a PNG  |
+| `design/requirements/global.md`, `design/requirements/<page>.md`        | `/to-requirements`                     | Requirements, on the studio's `/requirements`     |
+| `design/scenarios/<name>.json`                                          | `/to-scenarios`                        | Scenarios, played on the pages in Play            |
+| `design/scenarios/_start.json`                                          | `/to-scenarios`                        | The calm start: the pages before any scenario     |
+| `design/stack.md`                                                       | `/select-stack`                        | Stack and skeleton, on the studio's `/stack`      |
+| `design/sync.json`                                                      | these three skills                     | Generated: what each step last worked from        |
+| `design/review.json`                                                    | `/to-requirements`; the studio answers | Design changes to review, deleted once settled    |
+
+`/export-design` writes `design-export/`, next to `design/`: a generated static site, better git-ignored.
 
 `<name>` is kebab-case (`primary-button`). `design/` is committed. The palette has no file: its card
 is the studio's `/palette` page, which edits the canonical inputs file and regenerates the outputs
@@ -41,9 +49,10 @@ from), which is how `capture.mjs` refuses to overwrite an edited one and how sta
 The studio shows a proposal as a realistic, read-only HTML view. **Create proposal** copies a
 reference; then Claude writes it through the studio MCP (`create_proposal`, `write_page`,
 `create_alternate`; `get_selection` returns the view and the element the user picked, with its token
-trace) when the user asks for a change. The studio's navbar has an **Inspect / Play** switch
-(Alt+Shift+P): in Inspect a click picks an element; in Play the page reacts natively
-(`<details>`, `:hover`, `:focus`, `#id` anchors) and `get_selection` returns nothing, so an empty
+trace) when the user asks for a change. The studio has an **Inspect / Play** switch at the bottom right
+(a magnifying lens and a play icon, Alt+Shift+P): in Inspect a click picks an element; in Play the page reacts natively
+(`<details>`, `:hover`, `:focus`, `#id` anchors), fills the window, and a link to another designed screen opens it
+(so write links as the app's real routes, such as `/costs` or `/instances/web-01`), and `get_selection` returns nothing, so an empty
 selection may mean Play, not that the page is closed. Pages stay script-free either way (a
 `<details>`/CSS interaction is how a proposal shows collapse/expand). The user's own edits are theme values: the palette, and a
 **token swap** on the picked element. The change lives in two places, and only these:

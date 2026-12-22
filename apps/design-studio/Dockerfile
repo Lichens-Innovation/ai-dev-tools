@@ -27,4 +27,7 @@ ENV PROJECT_ROOT=/project HOME=/tmp
 
 WORKDIR /app/apps/design-studio
 
+# The player that export_design copies into an exported design. Vite's cache is left to the host user, not root.
+RUN ./node_modules/.bin/vite build --config vite.player.config.ts && rm -rf node_modules/.vite node_modules/.vite-temp
+
 CMD ["./node_modules/.bin/vite", "dev"]

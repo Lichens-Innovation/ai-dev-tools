@@ -14,18 +14,22 @@ exploration in a Claude Design project instead of the studio. See
 
 ## The pieces
 
-| Piece | Role |
-|-------|------|
-| `init-design-studio` | One-time setup: picks the backend, runs the setup skills below, captures the components into `design/`, starts the studio, offers the companion skills, writes the manifest. |
-| `design-palette` | Creates or normalizes the canonical theme palette — the **source of truth** for design tokens — and audits its contrast. |
-| `storybook-init` | Installs Storybook, wires the Storybook MCP server, and confirms Playwright can screenshot stories. |
-| `chromatic-init` | Adds Chromatic visual testing (optional publish and approval gate). |
-| `/open-design-studio` | Starts or opens the project's studio and registers its MCP server. |
-| `design-in-studio` | Designs from a brief: the `designer` agent writes versions of a component or screen proposal. |
-| `sketch-in-studio` | Makes a studio wireframe real (**Make real**), through the `designer` agent. |
-| `designer` (agent) | Writes studio versions with the project's tokens and components only, then screenshots each in light, dark and at 320px and fixes what fails its interface checks. |
-| `implement-design` | Implements the proposal in React, converging on screenshots and tests, then publishes to Chromatic. |
-| `refresh-design` | Re-captures the references that are behind their code, and adds screens. |
+| Piece                 | Role                                                                                                                                                                         |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `init-design-studio`  | One-time setup: picks the backend, runs the setup skills below, captures the components into `design/`, starts the studio, offers the companion skills, writes the manifest. |
+| `design-palette`      | Creates or normalizes the canonical theme palette — the **source of truth** for design tokens — and audits its contrast.                                                     |
+| `storybook-init`      | Installs Storybook, wires the Storybook MCP server, and confirms Playwright can screenshot stories.                                                                          |
+| `chromatic-init`      | Adds Chromatic visual testing (optional publish and approval gate).                                                                                                          |
+| `/open-design-studio` | Starts or opens the project's studio and registers its MCP server.                                                                                                           |
+| `design-in-studio`    | Designs from a brief: the `designer` agent writes versions of a component or screen proposal.                                                                                |
+| `sketch-in-studio`    | Makes a studio wireframe real (**Make real**), through the `designer` agent.                                                                                                 |
+| `designer` (agent)    | Writes studio versions with the project's tokens and components only, then screenshots each in light, dark and at 320px and fixes what fails its interface checks.           |
+| `implement-design`    | Implements the proposal in React, converging on screenshots and tests, then publishes to Chromatic.                                                                          |
+| `refresh-design`      | Re-captures the references that are behind their code, and adds screens.                                                                                                     |
+| `to-requirements`     | Writes the app's requirements from the designed pages, for the whole app and per page.                                                                                       |
+| `to-scenarios`        | Turns the core requirements into scenarios played on the designed pages, and flags contradictions (optional).                                                                |
+| `select-stack`        | Chooses the stack and skeleton with you, from the requirements, related repos and research.                                                                                  |
+| `export-design`       | Exports the designed pages and their scenarios as a static site to host for colleagues.                                                                                      |
 
 The shared contract every skill relies on — the manifest schema, the backends, the approval signal,
 and the token-reconciliation rules — lives in
@@ -98,6 +102,14 @@ optionally Chromatic. Then it captures every mapped component from Storybook int
   6. RESTART    /refresh-design re-captures what changed, back to step 2
 ```
 
+**Starting a new app from its design.** When the pages come before the code, run
+`/to-requirements`, then `/select-stack`. They write `design/requirements/` and `design/stack.md`,
+which the studio shows right of the palette. When your answers change something visible, `/to-requirements`
+offers to draw the changes as new versions, which you review one by one in the studio's Play. Between the two, `/to-scenarios` (optional) lets you play
+the core rules on the designed pages and flags what contradicts them. Then create the epics and tasks from the design and
+these files, with the tool you like. After a change, run them again: each handles only what changed since its last run
+(`design/sync.json`).
+
 **Exploring (step 2).** A page's proposal is a realistic HTML view, version **a**. Every way of
 exploring writes a new version next to it, so nothing is lost: compare them in the studio's page
 bar. `/design-in-studio settings-screen a denser layout` has the `designer` agent write two
@@ -136,13 +148,13 @@ the manifest to have new values added as tokens automatically. Either way, the s
 
 ## Roles at a glance
 
-| Piece | Job in the loop |
-|-------|-----------------|
-| **Design studio** | Local exploration: references, proposals, versions, wireframes, the palette. |
-| **Studio MCP** | Claude's access to the studio: read and write pages, the palette, Make real requests. |
-| **`designer` agent** | Writes and checks versions from a brief or a wireframe. |
-| **Storybook MCP** | Knowledge + validation (props, changed stories, a11y/interaction tests). Does **not** screenshot. |
-| **Playwright** | The eyes — the pixels the designer checks and `implement-design` converges against. |
-| **Canonical palette** | Single source of truth for token values and structure. |
-| **Chromatic** | Team-facing regression and approval gate. |
-| **`design.manifest.json`** | Durable mapping + approval state tying design pages to local components. |
+| Piece                      | Job in the loop                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------- |
+| **Design studio**          | Local exploration: references, proposals, versions, wireframes, the palette.                      |
+| **Studio MCP**             | Claude's access to the studio: read and write pages, the palette, Make real requests.             |
+| **`designer` agent**       | Writes and checks versions from a brief or a wireframe.                                           |
+| **Storybook MCP**          | Knowledge + validation (props, changed stories, a11y/interaction tests). Does **not** screenshot. |
+| **Playwright**             | The eyes — the pixels the designer checks and `implement-design` converges against.               |
+| **Canonical palette**      | Single source of truth for token values and structure.                                            |
+| **Chromatic**              | Team-facing regression and approval gate.                                                         |
+| **`design.manifest.json`** | Durable mapping + approval state tying design pages to local components.                          |

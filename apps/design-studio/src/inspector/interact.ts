@@ -1,9 +1,6 @@
 /** How clicks in a page are treated: `inspect` picks the element, `play` leaves the page to its native behavior. */
 export type Interact = 'inspect' | 'play'
 
-export const normalizeInteract = (value: unknown): Interact =>
-  value === 'play' ? 'play' : 'inspect'
-
 export const otherInteract = (mode: Interact): Interact =>
   mode === 'play' ? 'inspect' : 'play'
 
@@ -17,11 +14,16 @@ export const isInteractShortcut = (e: {
 }) => e.code === 'KeyP' && e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey
 
 /**
- * In Play the page keeps its own behavior but cannot leave: a link that goes anywhere but an `#id` of the page, and
- * any form submit, are cancelled. Nothing else is touched (details/summary, buttons, :hover and :focus keep working).
+ * In Play the page keeps its own behavior but cannot leave by itself: a link that goes anywhere but an `#id` of the
+ * page is cancelled and handed to `follow`, and any form submit is cancelled. Nothing else is touched
+ * (details/summary, buttons, :hover and :focus keep working).
  * Pages stay script-free (the server's CSP), so this runs in the studio, never in the page.
  */
-export function guardNavigation(doc: Document, isPlay: () => boolean) {
+export function guardNavigation(
+  doc: Document,
+  isPlay: () => boolean,
+  follow?: (href: string) => void,
+) {
   doc.addEventListener(
     'click',
     (event) => {
@@ -29,8 +31,10 @@ export function guardNavigation(doc: Document, isPlay: () => boolean) {
       const target = event.target as Element | null
       const link = target?.closest('a[href], area[href]')
       if (!link) return
-      if (link.getAttribute('href')?.startsWith('#')) return
+      const href = link.getAttribute('href') ?? ''
+      if (href.startsWith('#')) return
       event.preventDefault()
+      if (href) follow?.(href)
     },
     true,
   )

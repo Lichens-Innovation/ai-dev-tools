@@ -9,7 +9,7 @@ import { createBlankPage } from '#/server/functions'
 import type { PageSummary } from '#/server/design-project'
 import { usePalette } from '#/palette/palette-state'
 import { BAR_HEIGHT, SIDEBAR_WIDTH, useShell } from '#/studio/shell-state'
-import { PaletteIcon, TailwindIcon } from './icons'
+import { PaletteIcon, RequirementsIcon, StackIcon, TailwindIcon } from './icons'
 
 const row =
   'relative flex h-10 items-center overflow-hidden px-4 pl-3 text-ellipsis whitespace-nowrap text-(--ink) hover:bg-(--bg-2) aria-[current=page]:font-semibold aria-[current=page]:before:absolute aria-[current=page]:before:top-[20%] aria-[current=page]:before:left-0 aria-[current=page]:before:h-3/5 aria-[current=page]:before:w-[3px] aria-[current=page]:before:rounded-r-sm aria-[current=page]:before:bg-(--primary)'
@@ -146,7 +146,7 @@ function NewPage({ onPick }: { onPick: () => void }) {
   )
 }
 
-/** The page list: palette and Tailwind first, then Pages (screens) and Components from design/index.json. */
+/** The page list: palette, requirements, stack and Tailwind first, then Pages (screens) and Components from design/index.json. */
 export function Sidebar({ pages }: { pages: PageSummary[] }) {
   const shell = useShell()
   const palette = usePalette()
@@ -187,6 +187,26 @@ export function Sidebar({ pages }: { pages: PageSummary[] }) {
               <PaletteIcon />
             </Link>
           )}
+          <Link
+            to="/requirements"
+            title="Requirements"
+            aria-label="Requirements"
+            aria-current={current === '/requirements' ? 'page' : undefined}
+            onClick={onPick}
+            className={topLink}
+          >
+            <RequirementsIcon />
+          </Link>
+          <Link
+            to="/stack"
+            title="Stack"
+            aria-label="Stack"
+            aria-current={current === '/stack' ? 'page' : undefined}
+            onClick={onPick}
+            className={topLink}
+          >
+            <StackIcon />
+          </Link>
           {palette?.namespace && (
             <Link
               to="/tailwind"

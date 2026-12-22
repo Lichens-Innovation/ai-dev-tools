@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js'
 import { z } from 'zod'
 import { DesignError } from './errors'
+import { exportPlay } from './export-play'
 import type { Studio } from './studio'
 import { compactWireframe, parseScene } from './wireframe'
 
@@ -263,6 +264,15 @@ export function createMcpServer({
   )
 
   server.registerTool(
+    'export_design',
+    {
+      description:
+        'Write the designed screens and their scenarios to design-export/ in the project: a static site that only plays them, ready to host. Replaces the previous export. Returns { dir, pages, scenarios, skipped }.',
+    },
+    () => run(() => exportPlay(project)),
+  )
+
+  server.registerTool(
     'open_page',
     {
       description:
@@ -307,6 +317,20 @@ export function createMcpServer({
           })
         }
         return 'ok'
+      }),
+  )
+
+  server.registerTool(
+    'open_review',
+    {
+      description:
+        'Check design/review.json, then show its design changes in the browser, in Play, for the user to keep or not. The same list is at /review in the studio, for a user whose browser is not open on it.',
+    },
+    () =>
+      run(async () => {
+        const checked = await project.review.check()
+        hub.publish({ type: 'review' })
+        return checked
       }),
   )
 

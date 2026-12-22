@@ -42,6 +42,9 @@ design/
   wireframes/<components|screens>/<kebab>/<name>.excalidraw
   requests/                     Make real requests (git-ignored)
   index.json                    the catalog
+  requirements/global.md        the app's requirements, written by /to-requirements
+  requirements/<page>.md        the requirements of one page
+  stack.md                      the stack and skeleton, written by /select-stack
 ```
 
 Pages are full HTML documents linking `../assets/project.css` (`../../assets/` for proposals/screens). A page may
@@ -49,10 +52,17 @@ load nothing but files under `design/assets`.
 
 ## The shell
 
-Every page has a navbar (sidebar toggle, palette and Tailwind links, the section shortcuts of the open page, a
-light/dark switch, side by side), a sidebar listing the pages of `design/index.json` (each opens its proposal if
-there is one, else its reference, else its wireframes) and a palette footer. The light/dark, side-by-side, sidebar
+Every page has a navbar (sidebar toggle, the app's name, palette, requirements and stack links, side by side, a
+light/dark switch), a sidebar listing the pages of `design/index.json` (each opens its proposal if
+there is one, else its reference, else its wireframes) with a link to the Tailwind classes, and a palette footer. The light/dark, side-by-side, sidebar
 and footer choices are remembered per project in the browser.
+
+The app's name is `name` in `design.manifest.json` (asked by `/init-design-studio`), else the root `package.json`'s.
+A page with sections (the palette, Tailwind classes, requirements, stack, or a design that marks some with
+`data-nav-section`) has a menu of them on its left that follows the scroll; without room for it, a row above the page.
+
+**Requirements** (`/requirements`, a tab for the whole app and one per page) and **Stack** (`/stack`) show the project's
+markdown documents, read only. They reload when a file changes, and name the skill to run while there is none.
 
 The footer has three tabs, and a handle on its top edge to resize it (drag, or the arrow keys; double-click for the
 default height). The active tab and the height are remembered per project, like the other choices.
@@ -84,15 +94,73 @@ The bar above a page switches between its three views:
 
 ## Inspect and Play
 
-The navbar has an **Inspect / Play** switch next to light/dark and side by side (shortcut **Alt+Shift+P**, also from
-inside the page; the pressed button shows the current mode). It is remembered per project in the browser.
+The **Inspect / Play** switch (a magnifying lens and a play icon) is always at the far right of the footer (shortcut **Alt+Shift+P**, also from
+inside the page; the pressed button shows the current mode). The studio always opens in Inspect.
 
 - **Inspect** (the default): a click picks the element (see below).
 - **Play**: clicks and keys reach the page untouched, so `<details>`/`<summary>`, buttons, `:hover`, `:focus-visible`,
-  form fields and `#id` anchors behave as in a browser. Nothing is picked or outlined, the footer does not move, and MCP
-  `get_selection` returns nothing (not even the page). The footer hides its **Inspect** tab and shows Palette instead
-  (Inspect comes back, selected again, when you return to Inspect mode). Links to anywhere but an `#id` of the page, and form submits,
-  are cancelled.
+  form fields and `#id` anchors behave as in a browser. Nothing is picked or outlined, and MCP `get_selection` returns
+  nothing (not even the page).
+  - **The page takes the whole window**: the navbar, the page list, the page's bar and the palette are hidden. Light/dark
+    and the switch stay at the bottom right, in the scenario bar or, without scenarios, faded over the page. Wireframes and the studio's own pages keep the
+    bars; there the footer hides its **Inspect** tab until you are back in Inspect mode.
+  - **Versions**: on a page with alternates, the footer has a button per version, **Use this version** on an alternate, and
+    **Compare**: two versions side by side, both live, each laid out at the page's own width and scaled to fit. Each half has
+    its own version buttons. Links and scenarios come back to the version you chose on each page, until a reload.
+    Scenarios are written for version A: the bar says when a step does not match another one.
+  - **Design changes**: with a `design/review.json` (written by the plugin's `/to-requirements`), the footer has the list of
+    the changes waiting for you. A click opens the page and version, brings the change into view, outlined, and opens its
+    dialog. Answer **Keep**, **Don't keep** or a comment: the answers are saved in that file, for Claude to read. The
+    page `/review` opens the same list.
+  - **Links switch pages**: a link to another designed screen opens it, at its `#id` when it has one, and the browser's
+    Back button works. A link is matched to a screen by the **Route** column of the Pages table in
+    `design/requirements/global.md`, else by name: `/` is `home` (or `index`), `/costs` is `costs`,
+    `/instances/web-01` is `instance-detail`; `costs.html` works too. Any other link does nothing and says why. Form
+    submits are cancelled.
+  - **Scenarios**: with files in `design/scenarios/`, a slim bar at the bottom opens the list of scenarios. Pick one, then
+    play it with **Previous** and **Next**, or click in the page when the bar says it is your turn. What a step changes is
+    outlined for a moment. **Stop** shows the pages as designed again.
+    Every scenario starts from the calm start, `design/scenarios/_start.json` (optional): by screen, the same kind of
+    changes, which clear the problems the designs show so that only the scenario's own stand out.
+
+**Export it**: the plugin's `/export-design` (MCP `export_design`) writes Play on its own to `design-export/` in the project, a
+static site to host for others: the screens and the scenarios, nothing to edit. It copies the player `pnpm build` makes in
+`dist/player` (the Docker image has it).
+
+A scenario is `design/scenarios/<name>.json`, written by the plugin's `/to-scenarios` or by hand: steps that change what the designed pages show, never the page files.
+
+```json
+{
+  "title": "An alarm fires on an instance",
+  "covers": ["HOME-4"],
+  "steps": [
+    {
+      "page": "home",
+      "text": "No alarm yet.",
+      "changes": [{ "select": "#count", "text": "0" }]
+    },
+    {
+      "page": "home",
+      "text": "An alarm fires.",
+      "changes": [{ "select": "#count", "text": "1" }]
+    },
+    {
+      "page": "instance-detail",
+      "text": "The page opens at its alarms.",
+      "when": { "click": "a.alarm", "say": "click the alarm count" },
+      "at": "alarms"
+    }
+  ]
+}
+```
+
+- `page` is a screen, `text` what happens, `at` the element id to open the page at. `when` makes the step wait for a
+  click on the previous step's page (**Next** works too).
+- A change has a CSS `select` and one or more of `text`, `html`, `append`, `attributes` (null removes one) and `remove`.
+  Changes add up over the steps of a page.
+- `undesigned` says what a step needs that no design shows yet. The bar shows it; nothing is drawn.
+- When the design changed and a `select` finds nothing, the bar names it. A file that cannot be read is listed with its
+  error.
 
 Pages stay script-free: `/render` sends `script-src 'none'`, and the iframe has no `sandbox` attribute (the studio
 themes and inspects it through its same-origin document, which a sandbox without `allow-same-origin` would break).
@@ -147,6 +215,7 @@ start Claude Code with `claude --dangerously-load-development-channels plugin:de
 - Wireframes: `list_wireframes`, `get_wireframe` (compact shapes, their source elements and changes, removed elements).
 - Make real: `list_sketch_requests`, `get_sketch_request` (the compact wireframe and the PNG), `resolve_sketch_request`
   (`done` with the version written, or `failed`).
+- `open_review`: checks `design/review.json` and opens its design changes in the browser.
 - `get_selection`, `get_palette`, `set_palette`.
 
 ## Routes

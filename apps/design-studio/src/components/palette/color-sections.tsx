@@ -156,15 +156,13 @@ export function ColorGrid({ pal, mode }: { pal: PaletteContext; mode: Mode }) {
     {
       title: 'Base',
       note: 'Inputs for --text, --text-inverted, --bg, --border',
-      rows: BASE_ROWS.map(
-        (r): RowSpec => ({
-          name: r.input,
-          token: r.token,
-          label: r.label,
-          steps: r.steps,
-          removable: false,
-        }),
-      ),
+      rows: BASE_ROWS.map((r): RowSpec => ({
+        name: r.input,
+        token: r.token,
+        label: r.label,
+        steps: r.steps,
+        removable: false,
+      })),
       add: null,
     },
     {

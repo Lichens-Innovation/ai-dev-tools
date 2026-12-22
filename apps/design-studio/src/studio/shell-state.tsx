@@ -7,11 +7,7 @@ import {
   useState,
 } from 'react'
 import type { ReactNode } from 'react'
-import {
-  isInteractShortcut,
-  normalizeInteract,
-  otherInteract,
-} from '#/inspector/interact'
+import { isInteractShortcut, otherInteract } from '#/inspector/interact'
 import type { Interact } from '#/inspector/interact'
 import type { Mode } from '#/palette/draft'
 
@@ -19,6 +15,9 @@ import type { Mode } from '#/palette/draft'
 export const WIDE = 900
 export const BAR_HEIGHT = 56
 export const SIDEBAR_WIDTH = 280
+/** The section menu: its width beside the page, and its height as a row above it. */
+export const SECTIONS_WIDTH = 208
+export const SECTIONS_ROW_HEIGHT = 48
 
 export type FooterTab = 'palette' | 'full' | 'inspect'
 export const FOOTER_TABS: FooterTab[] = ['palette', 'full', 'inspect']
@@ -70,7 +69,11 @@ interface ShellState extends Prefs {
   sections: NavSection[]
   activeSection: string | null
   publishSections: (sections: NavSection[], active: string | null) => void
+  /** There is room for the section menu beside the page; else it is a row above it. */
+  sectionsAside: boolean
   root: string
+  /** The exported design has no Inspect: Play stays on and the switch is not shown. */
+  playOnly: boolean
   /** False until the saved choices were read in the browser: render the defaults until then. */
   ready: boolean
   wide: boolean
@@ -94,14 +97,18 @@ export function useShell(): ShellState {
 /** Light/dark, side-by-side, sidebar and footer choices, remembered per project in the browser. */
 export function ShellProvider({
   root,
+  playOnly = false,
   children,
 }: {
   root: string
+  playOnly?: boolean
   children: ReactNode
 }) {
   const [prefs, setPrefs] = useState<Prefs>(DEFAULTS)
+  const interact: Interact = playOnly ? 'play' : prefs.interact
   const [ready, setReady] = useState(false)
   const [wide, setWide] = useState(true)
+  const [wideWithSidebar, setWideWithSidebar] = useState(true)
   const [nav, setNav] = useState<{
     sections: NavSection[]
     active: string | null
@@ -109,13 +116,18 @@ export function ShellProvider({
 
   useEffect(() => {
     const isWide = window.innerWidth >= WIDE
+    const measure = () => {
+      setWide(window.innerWidth >= WIDE)
+      setWideWithSidebar(window.innerWidth >= WIDE + SIDEBAR_WIDTH)
+    }
     const saved = load(root) as Partial<Prefs> & { advanced?: boolean }
-    setWide(isWide)
+    measure()
     setPrefs({
       ...DEFAULTS,
       ...saved,
       mode: saved.mode === 'dark' ? 'dark' : 'light',
-      interact: normalizeInteract(saved.interact),
+      // The studio always opens in Inspect: Play lasts until the page is reloaded.
+      interact: DEFAULTS.interact,
       // `advanced` was the earlier name of the Full palette view.
       footerTab: FOOTER_TABS.includes(saved.footerTab as FooterTab)
         ? (saved.footerTab as FooterTab)
@@ -131,9 +143,8 @@ export function ShellProvider({
       sidebar: isWide && saved.sidebar !== false,
     })
     setReady(true)
-    const onResize = () => setWide(window.innerWidth >= WIDE)
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
   }, [root])
 
   const update = useCallback(
@@ -162,7 +173,6 @@ export function ShellProvider({
   )
 
   // Alt+Shift+P switches Inspect/Play (the page frames forward the same key from inside the iframe).
-  const interact = prefs.interact
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!isInteractShortcut(e)) return
@@ -176,9 +186,12 @@ export function ShellProvider({
   const value = useMemo<ShellState>(
     () => ({
       ...prefs,
+      interact,
+      playOnly,
       sections: nav.sections,
       activeSection: nav.active,
       publishSections: (sections, active) => setNav({ sections, active }),
+      sectionsAside: prefs.sidebar ? wideWithSidebar : wide,
       root,
       ready,
       wide,
@@ -190,7 +203,17 @@ export function ShellProvider({
       setFooterTab: (footerTab) => update({ footerTab }),
       setFooterHeight: (footerHeight) => update({ footerHeight }),
     }),
-    [prefs, nav, root, ready, wide, update],
+    [
+      prefs,
+      interact,
+      playOnly,
+      nav,
+      root,
+      ready,
+      wide,
+      wideWithSidebar,
+      update,
+    ],
   )
 
   return <Context.Provider value={value}>{children}</Context.Provider>

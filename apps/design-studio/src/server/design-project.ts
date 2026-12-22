@@ -15,6 +15,13 @@ import {
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { parsePageRoutes } from '#/inspector/page-link'
+import type { PageRoute } from '#/inspector/page-link'
+import { parseCalmStart, parseScenario } from '#/scenario/scenario'
+import type { CalmStartFile, ScenarioFile } from '#/scenario/scenario'
+import { parseReview } from '#/review/review'
+import type { ReviewAnswer, ReviewFile } from '#/review/review'
+import { versionsOf } from '#/studio/play-search'
 import { conflict, invalid, notFound } from './errors'
 import { nativeImport } from './native-import.mjs'
 import { assertLoadsOnlyAssets, rebaseForScreenProposal } from './page-html'
@@ -159,9 +166,27 @@ export type DesignEvent =
       hash: string | null
     }
   | { kind: 'request'; request: SketchRequest }
+  /** A document of the skills: a requirements file or a scenario (`name`), the stack or the review (null). */
+  | {
+      kind: 'doc'
+      doc: 'requirements' | 'scenario' | 'stack' | 'review'
+      name: string | null
+      hash: string | null
+    }
+
+/** Not kebab-case, so it is never listed as a scenario. */
+const CALM_START = '_start'
+
+/** One file of design/requirements: `global`, or the page it is about. */
+export interface RequirementsDoc {
+  name: string
+  markdown: string
+}
 
 export interface DesignProject {
   root: string
+  /** The app's name: the manifest's `name`, else the root package.json's (without its scope), else null. */
+  name: () => Promise<string | null>
   pages: {
     /** Every page with a reference, a proposal or a wireframe. */
     list: () => Promise<PageSummary[]>
@@ -238,6 +263,27 @@ export interface DesignProject {
     /** Runs the palette engine on a draft without writing anything. */
     preview: (draft: PaletteDraft) => Promise<PalettePreview>
   }
+  /** The markdown the skills write next to the pages. Read only: `to-requirements` and `select-stack` own the files. */
+  docs: {
+    /** design/requirements/<name>.md, `global` first, then by name. */
+    requirements: () => Promise<RequirementsDoc[]>
+    /** The app route of each designed screen, from the Pages table of design/requirements/global.md. */
+    routes: () => Promise<PageRoute[]>
+    /** design/scenarios/<name>.json by name, unreadable ones included with their error. */
+    scenarios: () => Promise<ScenarioFile[]>
+    /** design/scenarios/_start.json: how the pages look before any scenario. Empty until it is written. */
+    calmStart: () => Promise<CalmStartFile>
+    /** design/stack.md, null until it is written. */
+    stack: () => Promise<string | null>
+  }
+  /** design/review.json: the design changes `to-requirements` drew. Claude writes the list, the studio the answers. */
+  review: {
+    read: () => Promise<ReviewFile>
+    /** `Invalid` when there is nothing to show, or an item is about a screen or version that does not exist. */
+    check: () => Promise<{ items: number }>
+    /** Changes only the given fields of an item's answer. */
+    answer: (id: string, answer: Partial<ReviewAnswer>) => Promise<void>
+  }
   watch: (listener: (event: DesignEvent) => void) => () => void
   /** Resolves once the file watcher started by watch() is live: changes made after it are seen. */
   watching: () => Promise<void>
@@ -245,6 +291,8 @@ export interface DesignProject {
 }
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+/** The requirements that belong to no single page. */
+const GLOBAL_REQUIREMENTS = 'global'
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i
 const TOKEN_NAME = /^[a-z][a-z0-9-]*$/
 const BRAND = ['primary', 'secondary', 'tertiary', 'quaternary', 'quinary']
@@ -288,6 +336,7 @@ interface PaletteModule {
 }
 
 interface Manifest {
+  name?: unknown
   palette?: {
     localPath: string
     outputs?: {
@@ -420,6 +469,23 @@ export function openProject(rootDir: string): DesignProject {
     }
     return found
   }
+
+  /** The `name` of a JSON file at the root; null when the file is missing, broken or has none. */
+  async function nameIn(file: string): Promise<string | null> {
+    try {
+      const { name } = JSON.parse(
+        (await readIfExists(path.join(root, file))) ?? '{}',
+      ) as Pick<Manifest, 'name'>
+      return (typeof name === 'string' && name.trim()) || null
+    } catch {
+      return null
+    }
+  }
+
+  const appName = async () =>
+    (await nameIn('design.manifest.json')) ??
+    (await nameIn('package.json'))?.replace(/^@[^/]+\//, '') ??
+    null
 
   /** The screens' widths from the manifest viewports (`"1440x900"`), by page name. */
   async function screenWidths(): Promise<Map<string, number>> {
@@ -1123,6 +1189,96 @@ export function openProject(rootDir: string): DesignProject {
     },
   }
 
+  // --- docs --------------------------------------------------------------
+
+  const docs: DesignProject['docs'] = {
+    async requirements() {
+      const names = (await filesIn('requirements'))
+        .filter((n) => n.endsWith('.md'))
+        .map((n) => n.slice(0, -'.md'.length))
+        .filter((n) => KEBAB.test(n))
+        .sort(
+          (a, b) =>
+            Number(b === GLOBAL_REQUIREMENTS) -
+              Number(a === GLOBAL_REQUIREMENTS) || a.localeCompare(b),
+        )
+      const found = await Promise.all(
+        names.map(async (name) => ({
+          name,
+          markdown: await readIfExists(
+            path.join(designDir, 'requirements', `${name}.md`),
+          ),
+        })),
+      )
+      // A file deleted since the listing is left out.
+      return found.filter((d): d is RequirementsDoc => d.markdown !== null)
+    },
+    async routes() {
+      const file = `${GLOBAL_REQUIREMENTS}.md`
+      return parsePageRoutes(
+        (await readIfExists(path.join(designDir, 'requirements', file))) ?? '',
+      )
+    },
+    async scenarios() {
+      const names = (await filesIn('scenarios'))
+        .filter((n) => n.endsWith('.json'))
+        .map((n) => n.slice(0, -'.json'.length))
+        .filter((n) => KEBAB.test(n))
+        .sort((a, b) => a.localeCompare(b))
+      const found = await Promise.all(
+        names.map(async (name) => {
+          const file = path.join(designDir, 'scenarios', `${name}.json`)
+          const source = await readIfExists(file)
+          return source === null ? null : parseScenario(name, source)
+        }),
+      )
+      return found.filter((s): s is ScenarioFile => s !== null)
+    },
+    async calmStart() {
+      const file = path.join(designDir, 'scenarios', `${CALM_START}.json`)
+      return parseCalmStart((await readIfExists(file)) ?? '{}')
+    },
+    stack: () => readIfExists(path.join(designDir, 'stack.md')),
+  }
+
+  // --- review ------------------------------------------------------------
+
+  const reviewFile = path.join(designDir, 'review.json')
+  const readReview = async (): Promise<ReviewFile> =>
+    parseReview((await readIfExists(reviewFile)) ?? '{"items":[]}')
+
+  const review: DesignProject['review'] = {
+    read: readReview,
+    async check() {
+      const { items, error } = await readReview()
+      if (error) throw invalid(`design/review.json: ${error}`)
+      if (!items.length) throw invalid('design/review.json lists no change')
+      const screens = (await pages.list()).filter((p) => p.kind === 'screen')
+      const problems = items.flatMap(({ id, page, version }) => {
+        const screen = screens.find((p) => p.name === page)
+        if (!screen) return [`${id}: no screen "${page}"`]
+        return versionsOf(screen).includes(version)
+          ? []
+          : [`${id}: ${page} has no version ${version}`]
+      })
+      if (problems.length) throw invalid(problems.join('; '))
+      return { items: items.length }
+    },
+    answer: (id, given) =>
+      serial(async () => {
+        const { items, error } = await readReview()
+        if (error) throw invalid(`design/review.json: ${error}`)
+        const item = items.find((i) => i.id === id)
+        if (!item) throw notFound(`No design change "${id}" to answer`)
+        const last = item.answer ?? { verdict: null, comment: '' }
+        item.answer = {
+          verdict: given.verdict === undefined ? last.verdict : given.verdict,
+          comment: given.comment ?? last.comment,
+        }
+        await writeAtomic(reviewFile, JSON.stringify({ items }, null, 2) + '\n')
+      }),
+  }
+
   // --- watch -------------------------------------------------------------
 
   const listeners = new Set<(event: DesignEvent) => void>()
@@ -1135,6 +1291,21 @@ export function openProject(rootDir: string): DesignProject {
     } catch {
       return null
     }
+  }
+
+  function docOf(
+    file: string,
+  ): Omit<Extract<DesignEvent, { kind: 'doc' }>, 'hash'> | null {
+    const rel = path.relative(designDir, file).split(path.sep).join('/')
+    if (rel === 'stack.md') return { kind: 'doc', doc: 'stack', name: null }
+    if (rel === 'review.json') return { kind: 'doc', doc: 'review', name: null }
+    const requirements = rel.match(/^requirements\/([^/]+)\.md$/)?.[1]
+    if (requirements && KEBAB.test(requirements))
+      return { kind: 'doc', doc: 'requirements', name: requirements }
+    const scenario = rel.match(/^scenarios\/([^/]+)\.json$/)?.[1]
+    if (scenario && (scenario === CALM_START || KEBAB.test(scenario)))
+      return { kind: 'doc', doc: 'scenario', name: scenario }
+    return null
   }
 
   function wireframeOf(
@@ -1189,6 +1360,7 @@ export function openProject(rootDir: string): DesignProject {
     else lastHash.set(file, hash)
     const page = pageOf(file)
     const wf = wireframeOf(file)
+    const doc = docOf(file)
     const event: DesignEvent | null =
       file === inputsFile
         ? hash === null
@@ -1198,7 +1370,9 @@ export function openProject(rootDir: string): DesignProject {
           ? { ...page, hash }
           : wf
             ? { ...wf, hash }
-            : null
+            : doc
+              ? { ...doc, hash }
+              : null
     if (event) emit(event)
   }
 
@@ -1221,10 +1395,13 @@ export function openProject(rootDir: string): DesignProject {
 
   return {
     root,
+    name: appName,
     pages,
     wireframes,
     requests,
     palette,
+    docs,
+    review,
     watching: () => starting ?? Promise.resolve(),
     watch(listener) {
       listeners.add(listener)

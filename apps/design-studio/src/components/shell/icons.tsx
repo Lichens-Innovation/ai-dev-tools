@@ -43,6 +43,46 @@ const stroke = {
   className: 'size-5 flex-none',
 } as const
 
+/** A list of check boxes: the requirements. */
+export function RequirementsIcon() {
+  return (
+    <svg {...stroke}>
+      <rect x="3" y="4" width="6" height="6" rx="1" />
+      <path d="m3 17 2 2 4-4M13 6h8M13 12h8M13 18h8" />
+    </svg>
+  )
+}
+
+/** Stacked layers: the app's stack. */
+export function StackIcon() {
+  return (
+    <svg {...stroke}>
+      <path d="m12 3 9 4.5-9 4.5-9-4.5z" />
+      <path d="m3 12 9 4.5 9-4.5" />
+      <path d="m3 16.5 9 4.5 9-4.5" />
+    </svg>
+  )
+}
+
+/** A magnifying lens: Inspect mode. */
+export function InspectIcon() {
+  return (
+    <svg {...stroke}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </svg>
+  )
+}
+
+/** Play mode. */
+export function PlayIcon() {
+  return (
+    <svg {...stroke}>
+      <path d="M7 4.5v15l12-7.5z" />
+    </svg>
+  )
+}
+
 /** Two panes: light and dark side by side. */
 export function SideBySideIcon() {
   return (

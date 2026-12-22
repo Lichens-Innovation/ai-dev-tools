@@ -9,12 +9,7 @@ import type { TokenInfo, TraceRow } from './trace'
 // --- the dropdown: tokens of the property's kind -----------------------------
 
 export type PropertyKind =
-  | 'color'
-  | 'spacing'
-  | 'radius'
-  | 'font-size'
-  | 'font-family'
-  | 'other'
+  'color' | 'spacing' | 'radius' | 'font-size' | 'font-family' | 'other'
 
 const COLOR_PROPS =
   /^(?:color|background(?:-color)?|(?:border|outline|text-decoration|caret|column-rule)(?:-[a-z]+)*-color|fill|stroke|accent-color)$/

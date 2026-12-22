@@ -2,7 +2,9 @@ import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import type { PageSummary } from '#/server/design-project'
+import type { PageRef } from '#/studio/render-path'
 import { discardVersion, promoteVersion } from '#/server/functions'
+import { versionsOf } from '#/studio/play-search'
 
 export const button =
   'h-7 cursor-pointer rounded-md border border-(--line) px-2.5 text-xs font-medium whitespace-nowrap hover:bg-(--bg-2) disabled:cursor-default disabled:opacity-40'
@@ -16,8 +18,23 @@ export type View =
 
 const tab =
   'rounded-md px-2 py-1 text-[13px] hover:bg-(--bg-2) aria-[current=true]:bg-(--bg-2) aria-[current=true]:font-semibold'
-const chip =
+export const chip =
   'flex h-6 min-w-6 items-center justify-center rounded border border-(--line) px-1.5 font-mono text-[11px] hover:bg-(--bg-2) aria-[current=true]:border-(--primary) aria-[current=true]:text-(--primary)'
+
+/** Use this version: an alternate becomes the proposal (A), which becomes the alternate. */
+export function usePromote(page: PageRef | undefined) {
+  const router = useRouter()
+  const [error, setError] = useState<string | null>(null)
+  const promote = async (version: string): Promise<boolean> => {
+    if (!page) return false
+    const { kind, name } = page
+    const result = await promoteVersion({ data: { kind, name, version } })
+    setError(result.ok ? null : result.message)
+    if (result.ok) await router.invalidate()
+    return result.ok
+  }
+  return { promote, error }
+}
 
 /**
  * The page's bar: Reference | Proposal and its versions (A is the proposal, B… alternates made from wireframes, with
@@ -34,20 +51,17 @@ export function PageBar({
 }) {
   const router = useRouter()
   const navigate = useNavigate()
-  const [error, setError] = useState<string | null>(null)
+  const [discardError, setError] = useState<string | null>(null)
   const params = { kind: summary.kind, name: summary.name }
-  const versions = [
-    ...(summary.hasProposal ? ['a'] : []),
-    ...summary.alternates,
-  ]
+  const promotion = usePromote(params)
+  const error = promotion.error ?? discardError
+  const versions = versionsOf(summary)
   const alternate =
     view.variant === 'proposal' && view.version !== 'a' ? view.version : null
 
   const promote = async (version: string) => {
-    const result = await promoteVersion({ data: { ...params, version } })
-    if (!result.ok) return setError(result.message)
+    if (!(await promotion.promote(version))) return
     setError(null)
-    await router.invalidate()
     await navigate({
       to: '/pages/$kind/$name',
       params,

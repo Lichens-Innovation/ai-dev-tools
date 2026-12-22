@@ -8,8 +8,8 @@ import type {
   ExcalidrawImperativeAPI,
 } from '@excalidraw/excalidraw/types'
 import type { ExcalidrawElement } from '@excalidraw/excalidraw/element/types'
-import { renderPath } from '#/components/shell/page-frame'
-import type { PageRef } from '#/components/shell/page-frame'
+import { renderPath } from '#/studio/render-path'
+import type { PageRef } from '#/studio/render-path'
 import { NOTHING, useInspected } from '#/inspector/inspect-state'
 import { pushSelection } from '#/inspector/selection-client'
 import type { PageSummary, SketchRequest } from '#/server/design-project'
