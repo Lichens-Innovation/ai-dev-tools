@@ -48,9 +48,10 @@ Leave out a section that would be empty.
 | System | What for | Read or write | Access | Exists today |
 | ------ | -------- | ------------- | ------ | ------------ |
 
-<What the app must store itself, if anything: each entity, its key fields, its relations, how long it is kept.>
+<What the app must remember itself, if anything: what, for how long, who may change it. No tables, fields or
+storage: those are the stack's.>
 
-- **APP-3** …
+- **APP-3** Every deploy is remembered for 24 months, with who started it and its result.
 
 ## Capabilities
 
@@ -69,13 +70,29 @@ numbers.>
 ## Constraints
 
 <Decisions already made outside this file: hosting, an imposed technology, a deadline, code to keep. Who or
-what imposes each.>
+what imposes each. An idea nobody has decided goes in Notes for the stack.>
+
+## Needed elsewhere
+
+<Work in another repo, system or team that the app depends on: what, where, who can do it, and which
+requirements wait for it. No ids: these are not requirements of this app.>
+
+- `<repo or system>`: <what must change>. Blocks: APP-3, HOME-1.
+
+## Notes for the stack
+
+<Solution ideas met on the way, from the user, a designer's note or an existing repo: the idea, where it comes
+from, the requirements it would serve. Suggestions for `/select-stack` to weigh, not decisions. No ids.>
+
+- <Idea>. From: <source>. Serves: APP-3.
 
 ## Out of scope
 
 ## Open questions
 
-- **APP-Q1** <Question.> Blocks: <the stack, or which requirements>.
+<About what the app must do. How to build or host it is asked by `/select-stack`.>
+
+- **APP-Q1** <Question.> Blocks: <which requirements>.
 ```
 
 ## `<page>.md`

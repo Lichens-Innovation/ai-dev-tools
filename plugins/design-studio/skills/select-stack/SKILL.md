@@ -17,7 +17,9 @@ Decides and documents only: installs nothing, scaffolds nothing, changes no code
 
 1. **Inputs.** Read all of `design/requirements/` (missing: `/to-requirements` first, stop). The designed pages
    (`design/proposals/`) are there to settle a doubt about a requirement. If an open question blocks the stack, ask it
-   now and write the answer in the requirements file it came from. If `design/stack.md` exists,
+   now and write the answer in the requirements file it came from. **Notes for the stack** in `global.md` holds
+   ideas, not decisions: weigh each against its alternatives in steps 5 to 7. Treat a solution that slipped into
+   a requirement the same way (a queue, a table, where a setting is stored). If `design/stack.md` exists,
    this is a revision: keep the decisions nobody questions.
 
 2. **What the repo already has.** Manifests and lockfiles, workspace layout, `design.manifest.json`, CI,
@@ -62,6 +64,8 @@ Decides and documents only: installs nothing, scaffolds nothing, changes no code
 
 8. **Write `design/stack.md`**, following [`format.md`](${CLAUDE_SKILL_DIR}/references/format.md), and check that:
    - every Capabilities, Quality and Constraints entry of `global.md` is in the Coverage table;
+   - every note for the stack is taken up or turned down in a decision, and what **Needed elsewhere** blocks is in
+     Risks or Foundations;
    - every page has a place in the skeleton, and every external system a single module that talks to it;
    - every decision has a reason and the alternative that was turned down;
    - the versions come from the repo or from step 6, not from memory;

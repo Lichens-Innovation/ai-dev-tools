@@ -9,8 +9,10 @@ Writes the requirements of the app from its designed pages. Only you can start i
 
 It reads the chosen version (`a`) of every designed page, including the notes the designer left in the HTML comments, then what the repo already documents. It asks you what is still missing (users and roles, where the data comes from, what an action really triggers, what is out of scope) and writes:
 
-- `design/requirements/global.md`: users and roles, pages and routes, shared behavior, data and integrations, the capabilities the stack must offer, quality, constraints;
+- `design/requirements/global.md`: users and roles, pages and routes, shared behavior, data and integrations, the capabilities the stack must offer, quality, constraints, work needed in other repos, and notes for the stack;
 - `design/requirements/<page>.md`: behavior, the source of every displayed value, actions, states, and where the app must differ from the static page.
+
+A requirement is a line that stays true whatever the stack. Solution ideas that come up (a queue, where a setting is stored) go in the notes, for `/select-stack` to weigh.
 
 Every requirement has a stable id (`APP-4`, `HOME-6`) that the stack file and the tasks cite. What nobody knows yet is an open question, never a guess; a default nobody confirmed is marked *(assumed)*. Run it again after a design change: it updates the files and keeps the ids.
 

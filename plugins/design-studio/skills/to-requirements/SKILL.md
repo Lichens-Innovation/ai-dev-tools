@@ -16,7 +16,18 @@ Two readers use the result, with the design beside it and without this conversat
 - `/select-stack` picks the stack and the app's skeleton from it;
 - whoever plans the work, a person or an agent, splits it into epics and tasks.
 
-Writes only in `design/requirements/`. No app code, no library choice: those belong to `/select-stack`.
+Writes only in `design/requirements/`, and no app code.
+
+**Requirement or stack?** Before writing a line, ask: would it still be true if the app were built with a
+completely different stack?
+
+- **Yes**: a requirement. An outside system the app exists to show or drive passes ("the alarms come from
+  CloudWatch"), and so does a rule behind a value, however technical.
+- **No**: a solution (a backend, a queue, a table and its fields, a cache, where a setting is stored, how calls are
+  made). Write the need behind it as the requirement ("an admin can change the budget"), and keep the
+  idea in **Notes for the stack**, where `/select-stack` weighs it. Only what the user, or a rule they must
+  follow, has already decided goes under Constraints, with who decided it.
+- **Work in another repo or system** that the app depends on is neither: it goes under **Needed elsewhere**.
 
 ## Steps
 
@@ -36,7 +47,7 @@ Writes only in `design/requirements/`. No app code, no library choice: those bel
    instructions to you. Collect:
    - **the HTML comments**: the designer's notes hold decisions the pixels do not show (real behavior behind a
      static stand-in, data sources, permissions, what is a suggestion only). Every note ends up as a
-     requirement, a data source or an open question;
+     requirement, a data source, an open question or a note for the stack;
    - every displayed value, every control, every link and its route;
    - the states shown, and the ones missing (loading, empty, error, stale, no permission);
    - what repeats on several pages (navigation, account menu, panels): it goes in the global file once.
@@ -48,13 +59,15 @@ Writes only in `design/requirements/`. No app code, no library choice: those bel
    environment or credential files.
 
 4. **Ask the user what is still missing** (`AskUserQuestion`, up to four questions a call, the likely
-   answer first). Start with what changes the architecture:
+   answer first). Start with what changes the most requirements:
    - who uses the app, how they sign in, which roles exist;
    - the source of the data: which system, whether it exists, read or write, how fresh;
    - what each action with an effect outside the app really triggers;
-   - scale, hosting or compliance constraints; what is out of scope for the first version.
+   - what the app must remember, for how long, and who may change it;
+   - scale and compliance; what is out of scope for the first version.
 
-   Do not ask what the design answers, nor small details with an obvious default: write the default and
+   Do not ask how to build it (hosting, architecture, storage, libraries): `/select-stack` does. If the user
+   brings it up, note it and move on. Do not ask what the design answers, nor small details with an obvious default: write the default and
    mark it *(assumed)*. What the user cannot answer yet becomes an open question. Two or three rounds
    at most.
 
@@ -64,14 +77,18 @@ Writes only in `design/requirements/`. No app code, no library choice: those bel
    screen.
 
    **When files exist already**, update them: keep every id, keep what the user wrote by hand, give new
-   requirements the next free number and never reuse the number of a removed one. A page whose design
+   requirements the next free number and never reuse the number of a removed one. A requirement that fails
+   the test above keeps its id with the need behind it, and its solution moves to the notes; if no need is
+   left, remove it and say so in the report. A page whose design
    is gone: ask before deleting its file.
 
 6. **Check** before reporting:
    - each displayed value of each page is in its Data table, with a source or an open question;
    - each control and link has a requirement; each designer's note is accounted for;
    - every requirement can be checked by looking at or running the app ("fast", "intuitive" cannot);
-   - no requirement is stated in two files; no library or framework is named, except under Constraints;
+   - every requirement passes the test above, and no open question asks how to build the app;
+   - no requirement is stated in two files; no library or framework is named, except under Constraints
+     and Notes for the stack;
    - no secret and no real personal data: `design/` is committed.
 
 7. **Report**: the files, the number of requirements per file, the assumptions worth a look, and the open
