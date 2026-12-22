@@ -14,6 +14,8 @@ It reads the chosen version (`a`) of every designed page, including the notes th
 
 A requirement is a line that stays true whatever the stack. Solution ideas that come up (a queue, where a setting is stored) go in the notes, for `/select-stack` to weigh.
 
+It adds no feature of its own: what a user can see or do comes from the design, the designer's notes or your answers. When something is needed but not designed, it asks you.
+
 Every requirement has a stable id (`APP-4`, `HOME-6`) that the stack file and the tasks cite. What nobody knows yet is an open question, never a guess; a default nobody confirmed is marked *(assumed)*. Run it again after a design change: it updates the files and keeps the ids.
 
 In the local studio, the **Requirements** icon in the sidebar (check boxes, right of the palette) shows the files and reloads when they change. On Claude Design the files are the same, without that page.

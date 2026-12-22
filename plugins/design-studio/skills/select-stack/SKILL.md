@@ -11,7 +11,8 @@ Settles, with the user, what the app is built with and how its code is laid out,
 `design/stack.md`. Whoever plans the epics and tasks, a person or an agent, then uses that file, the requirements and the
 design without this conversation, so it must hold the decisions, their reasons and the skeleton.
 
-Decides and documents only: installs nothing, scaffolds nothing, changes no code.
+Decides and documents only: installs nothing, scaffolds nothing, changes no code. Adds no feature either: a
+page, control or capability that the requirements do not ask for is a question for the user, not a decision.
 
 ## Steps
 

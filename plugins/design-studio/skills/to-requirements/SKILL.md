@@ -24,10 +24,23 @@ completely different stack?
 - **Yes**: a requirement. An outside system the app exists to show or drive passes ("the alarms come from
   CloudWatch"), and so does a rule behind a value, however technical.
 - **No**: a solution (a backend, a queue, a table and its fields, a cache, where a setting is stored, how calls are
-  made). Write the need behind it as the requirement ("an admin can change the budget"), and keep the
+  made). Write the need behind it as the requirement ("the page compares the costs with a monthly budget"), and keep the
   idea in **Notes for the stack**, where `/select-stack` weighs it. Only what the user, or a rule they must
   follow, has already decided goes under Constraints, with who decided it.
 - **Work in another repo or system** that the app depends on is neither: it goes under **Needed elsewhere**.
+
+**Never add a feature.** Everything a user can see or do in the app comes from the design, a designer's note or
+the user's own words. A page, control, field, filter, notification or permission that none of them mentions is
+not a requirement, however useful, and *(assumed)* or *(later)* does not make it one:
+
+- A need nobody designed (the budget is shown, but no page sets it): ask the user whether the first version
+  needs a screen for it. Without an answer, write only what the design shows ("the team provides the
+  budget, without a screen for it") and an open question.
+- An idea of yours: leave it out of the files. The report may list it in one line, for the user to decide.
+- What a designed feature cannot work without is not an addition: its loading, empty, error and no-permission
+  states, accessibility, security. Keep these to the minimum, with no new control beyond a retry or a way back.
+
+*(assumed)* fills in a detail of something designed (a threshold, a sort order), never a new thing.
 
 ## Steps
 
@@ -63,7 +76,9 @@ completely different stack?
    - who uses the app, how they sign in, which roles exist;
    - the source of the data: which system, whether it exists, read or write, how fresh;
    - what each action with an effect outside the app really triggers;
-   - what the app must remember, for how long, and who may change it;
+   - what the app must remember and for how long;
+   - each need without a designed screen or control: in the first version (then it should be designed),
+     handled outside the app, or dropped;
    - scale and compliance; what is out of scope for the first version.
 
    Do not ask how to build it (hosting, architecture, storage, libraries): `/select-stack` does. If the user
@@ -85,13 +100,15 @@ completely different stack?
 6. **Check** before reporting:
    - each displayed value of each page is in its Data table, with a source or an open question;
    - each control and link has a requirement; each designer's note is accounted for;
+   - the other way round, each thing a user can see or do in the requirements traces back to a designed element, a
+     designer's note or an answer of the user: remove what does not, or turn it into an open question;
    - every requirement can be checked by looking at or running the app ("fast", "intuitive" cannot);
    - every requirement passes the test above, and no open question asks how to build the app;
    - no requirement is stated in two files; no library or framework is named, except under Constraints
      and Notes for the stack;
    - no secret and no real personal data: `design/` is committed.
 
-7. **Report**: the files, the number of requirements per file, the assumptions worth a look, and the open
-   questions, those that block the stack first. The studio shows the files under its **Requirements**
+7. **Report**: the files, the number of requirements per file, the assumptions worth a look, the
+   requirements that have no design yet, and the open questions, those that block the stack first. The studio shows the files under its **Requirements**
    icon (local backend; an older studio needs `/open-design-studio rebuild`). Next step:
    `/select-stack`, which the user runs once the blocking questions are answered.
