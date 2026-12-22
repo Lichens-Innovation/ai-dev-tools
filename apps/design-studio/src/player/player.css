@@ -1,0 +1,4 @@
+@import '@repo/styles/shared-styles.css';
+/* This folder is Vite's root here, so Tailwind has to be told about the components it shares with the studio. */
+@source '../components/page/*.tsx';
+@source '../components/shell/*.tsx';

@@ -14,14 +14,23 @@ design without this conversation, so it must hold the decisions, their reasons a
 Decides and documents only: installs nothing, scaffolds nothing, changes no code. Adds no feature either: a
 page, control or capability that the requirements do not ask for is a question for the user, not a decision.
 
+**Keep the file lean**: every task rereads it. If removing a line would not change what gets built, leave it out.
+One line per point of a decision, a decision only where there was a real alternative, and requirement ids instead
+of their text. Never cut a reason, a rule for new files or a risk to save space.
+
 ## Steps
 
 1. **Inputs.** Read all of `design/requirements/` (missing: `/to-requirements` first, stop). The designed pages
-   (`design/proposals/`) are there to settle a doubt about a requirement. If an open question blocks the stack, ask it
+   (`design/proposals/`) are there to settle a doubt about a requirement. `design/scenarios/` holds only examples: do not read it. If an open question blocks the stack, ask it
    now and write the answer in the requirements file it came from. **Notes for the stack** in `global.md` holds
    ideas, not decisions: weigh each against its alternatives in steps 5 to 7. Treat a solution that slipped into
-   a requirement the same way (a queue, a table, where a setting is stored). If `design/stack.md` exists,
-   this is a revision: keep the decisions nobody questions.
+   a requirement the same way (a queue, a table, where a setting is stored).
+
+   **If `design/stack.md` exists, this is a revision.**
+   `node "${CLAUDE_SKILL_DIR}/../to-requirements/scripts/changes.mjs" <repo root> stack` lists the requirements that changed
+   since the last run ([how to read it](${CLAUDE_SKILL_DIR}/../to-requirements/references/changes.md)). Say which decisions, rows and
+   foundations cite them or are affected, and go through steps 2 to 7 for those and for what the user asked, nothing
+   else. Often nothing in the stack changes: say so, fix the ids it cites, and go to the end of step 8.
 
 2. **What the repo already has.** Manifests and lockfiles, workspace layout, `design.manifest.json`, CI,
    containers, project rules. What is installed and working is the starting point: replacing it
@@ -75,17 +84,45 @@ page, control or capability that the requirements do not ask for is a question f
    - nothing in the Summary, Skeleton or Foundations serves only *(later)* requirements;
    - no decision rests on a value still marked *(assumed)*, unless Risks says so;
    - the ids it cites exist: `node "${CLAUDE_SKILL_DIR}/../to-requirements/scripts/check-ids.mjs" <repo root>`;
-   - every note for the stack is taken up or turned down in a decision, and what **Needed elsewhere** blocks is in
-     Risks or Foundations;
+   - every note for the stack is settled in the file: taken up or turned down in a decision, a line of Conventions
+     for a small one, the Later table for one that serves only *(later)* requirements;
+   - what **Needed elsewhere** blocks is in Risks or Foundations;
    - every page has a place in the skeleton, and every external system a single module that talks to it;
-   - every decision has a reason and the alternative that was turned down;
+   - every entry under Decisions has a reason and the alternative that was turned down;
    - the versions come from the repo or from step 6, not from memory;
    - a fact learned here that corrects a requirement is corrected in the requirements file, not only here.
 
+   Then reread the file with the lean test and cut what fails it. Last, once every note is settled, remove the
+   **Notes for the stack** section from `global.md`: no task needs it any more. Then record the run, after that last edit:
+   `changes.mjs <repo root> stack --done`.
+
 9. **Report**: the stack in a few lines, the risks and spikes, and where to read it: the studio's **Stack** icon (local
    backend; an older studio needs `/open-design-studio rebuild`). Next step: the epics and tasks, with the tool of
-   the user's choice (do not pick one for them). Give a brief they can paste into it:
+   the user's choice (do not pick one for them). Give a brief they can paste into it.
+
+   `changes.mjs <repo root> tasks` tells which one. **No record**: the whole app. On a revision, first ask
+   whether tasks were already created from an earlier brief; if so, begin the brief with "Tasks exist already: look them up by
+   the ids they cite, amend them, and add only what is missing."
 
    ```
    Build the app: design in design/proposals/, requirements in design/requirements/, stack and skeleton in design/stack.md. Plan epics. The Foundations of the stack file belong to the first epic. Leave out what is marked (later). Each task cites the requirement ids it covers and the design file of its page.
    ```
+
+   **Changes listed**: only those. Leave out a change of wording alone and what is new and *(later)*, and say in a few
+   words what differs for each changed one, from its `was:` text:
+
+   ```
+   Update the tasks: requirements in design/requirements/, stack in design/stack.md, design in design/proposals/. Only this changed:
+   - New: HOME-12, COSTS-16 (no longer later)
+   - Changed: APP-7 (sessions last 8 hours, not 24)
+   - Removed: HOME-4
+   - Stack: "One server" now also runs the daily job
+   - Pages: costs (a period filter)
+   Look up the existing tasks by the ids they cite. Changed: amend the task when it is not started, add a follow-up when it is started or done, create one when none cites the id. Removed: drop the task when it is not started, else add one that takes the feature out. New tasks cite their requirement ids and the design file of their page.
+   ```
+
+   **Nothing changed**: no brief, say that the tasks are up to date.
+
+   After a brief, ask whether the tasks are created from it (`AskUserQuestion`: "Yes, they are created" or "Not yet"). Only
+   on yes, `changes.mjs <repo root> tasks --done`. Otherwise record nothing: the next run gives a brief with these changes
+   still in it. Never assume yes: a change recorded too early never reaches a task.

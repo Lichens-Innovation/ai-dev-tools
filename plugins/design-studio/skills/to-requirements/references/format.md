@@ -1,7 +1,7 @@
 # Format of the requirements files
 
 Plain GitHub markdown in `design/requirements/`. The studio lists `global` first, then the pages, and turns
-the `##` headings into shortcuts in its navbar, so keep them short. Raw HTML is not shown. Link by relative
+the `##` headings into the page's section menu, so keep them short. Raw HTML is not shown. Link by relative
 path (`global.md`, `../stack.md`, `../proposals/screens/home.html`): the studio opens those links itself.
 
 **Ids.** Each requirement is one bullet that starts with a bold id: `APP-<n>` in the global file, the page
@@ -10,7 +10,8 @@ id never changes and is never reused. One requirement per id: if half of it coul
 half, it is two.
 
 **Markers.** *(assumed)*: a default nobody confirmed, for a detail of something designed, never a new feature.
-*(later)*: wanted by the user or the designer, not in the first version. One requirement of the global file says
+*(later)*: wanted by the user or the designer, not in the first version. One line per feature, without Data rows,
+actions or states until its turn comes. One requirement of the global file says
 that nothing marked *(later)* is shown until it is built; do not repeat it per section or per page. Open
 questions have ids too (`APP-Q1`, `HOME-Q1`); a requirement or data row that depends on one cites it. Once
 answered, move the answer to where it belongs and delete the question.
@@ -84,7 +85,8 @@ requirements wait for it. No ids: these are not requirements of this app.>
 ## Notes for the stack
 
 <Solution ideas met on the way, from the user, a designer's note or an existing repo: the idea, where it comes
-from, the requirements it would serve. Suggestions for `/select-stack` to weigh, not decisions. No ids.>
+from, the requirements it would serve. Suggestions for `/select-stack` to weigh, not decisions. No ids.
+`/select-stack` removes the section once each idea is settled in `design/stack.md`.>
 
 - <Idea>. From: <source>. Serves: APP-3.
 
@@ -108,7 +110,7 @@ from, the requirements it would serve. Suggestions for `/select-stack` to weigh,
 
 ## Behavior
 
-<What the page does, in reading order. A rule behind a value (how "outdated" is computed) is a requirement.>
+<What the page does that its design does not show, in reading order. A rule behind a value (how "outdated" is computed) is a requirement.>
 
 - **HOME-1** The list shows every instance the user may see, sorted by name.
 
@@ -136,7 +138,8 @@ described here only.>
 
 ## Differences from the design
 
-<Where the app must not copy the page: CSS-only stand-ins, frozen states, sample content.>
+<Where the app must not copy the page: what an answer changed since the design, CSS-only stand-ins, frozen
+states, sample content. Remove a line once the design is updated.>
 
 ## Open questions
 

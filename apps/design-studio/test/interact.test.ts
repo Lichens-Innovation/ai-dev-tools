@@ -3,7 +3,6 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   guardNavigation,
   isInteractShortcut,
-  normalizeInteract,
   otherInteract,
 } from '../src/inspector/interact'
 import { attachPicker, clearMark } from '../src/inspector/picker'
@@ -28,10 +27,7 @@ const setup = (body: string) => {
 }
 
 describe('interact mode', () => {
-  it('defaults to inspect and switches', () => {
-    expect(normalizeInteract(undefined)).toBe('inspect')
-    expect(normalizeInteract('nonsense')).toBe('inspect')
-    expect(normalizeInteract('play')).toBe('play')
+  it('switches between inspect and play', () => {
     expect(otherInteract('inspect')).toBe('play')
     expect(otherInteract('play')).toBe('inspect')
   })
@@ -80,6 +76,23 @@ describe('interact mode', () => {
     doc.getElementById('s')!.click()
     expect(details.open).toBe(false)
     expect(onPick).not.toHaveBeenCalled()
+  })
+
+  it('hands a cancelled link to follow, in Play only', () => {
+    const doc = page(
+      '<a href="/costs#top"><b id="out">x</b></a><a id="in" href="#sec">s</a>',
+    )
+    let play = false
+    const follow = vi.fn()
+    guardNavigation(doc, () => play, follow)
+    doc.addEventListener('click', (e) => e.preventDefault())
+    doc.getElementById('out')!.click()
+    play = true
+    doc.getElementById('in')!.click()
+    expect(follow).not.toHaveBeenCalled()
+    doc.getElementById('out')!.click()
+    expect(follow).toHaveBeenCalledTimes(1)
+    expect(follow).toHaveBeenCalledWith('/costs#top')
   })
 
   it('cancels outside links and submits in Play, keeps #id links', () => {

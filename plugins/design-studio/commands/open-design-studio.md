@@ -63,12 +63,12 @@ Every `docker compose` call is `docker compose -f <checkout>/apps/design-studio/
 -p design-<name> --env-file <env>` followed by the subcommand; `<compose>` below stands for that
 prefix. The calls this command makes are exactly these four:
 
-| Call                                                         | For                       |
-| ------------------------------------------------------------ | ------------------------- |
-| `<compose> ps --status running --quiet`                      | is it running             |
-| `<compose> up -d --build`                                    | start or rebuild          |
+| Call                                                                  | For              |
+| --------------------------------------------------------------------- | ---------------- |
+| `<compose> ps --status running --quiet`                               | is it running    |
+| `<compose> up -d --build`                                             | start or rebuild |
 | `<compose> exec -T app wget -q -O /dev/null http://localhost:<port>/` | does it answer   |
-| `<compose> logs --tail 40`                                   | why it does not           |
+| `<compose> logs --tail 40`                                            | why it does not  |
 
 ### 4. A sandboxed session
 
@@ -105,7 +105,7 @@ Never edit `settings.json` (tracked), and never add anything broader than these 
   up, go to the health check.
 - Otherwise `up -d --build` (the image holds the app and has no source mount, so `--build` also
   picks up an updated checkout; it takes a while the first time). If it fails with `port is
-  already allocated`, take the next port, rewrite the variables file (step 3) and the step 4 entries,
+already allocated`, take the next port, rewrite the variables file (step 3) and the step 4 entries,
   and run it again.
 - Health check: the `exec … wget` call, until it exits 0 (up to 60 seconds, a few seconds
   apart). It runs inside the container, so it works from a sandbox. If it never does, show the
@@ -128,11 +128,12 @@ use `claude mcp list`: it reads `~/.claude.json`, which the guardrails keep out 
 
   under `mcpServers`. Tell the user to commit it, and that teammates run the studio on the same
   `studio.port` (a different port means editing that URL).
+
 - An entry with another URL: show both and ask before changing it.
 - A new or changed server connects at the start of a session: tell the user to run `/mcp` →
   reconnect, or restart, to get its tools (`list_pages`, `get_page`, `create_proposal`,
   `write_page`, `create_alternate`, `get_selection`, `get_palette`, `set_palette`, `open_page`,
-  `list_wireframes`, `get_wireframe`, and for Make real `list_sketch_requests`,
+  `open_review`, `export_design`, `list_wireframes`, `get_wireframe`, and for Make real `list_sketch_requests`,
   `get_sketch_request`, `resolve_sketch_request`). With `enabledMcpjsonServers` in the user's
   settings, `design-studio` must be in it, or Claude Code asks to approve it.
 

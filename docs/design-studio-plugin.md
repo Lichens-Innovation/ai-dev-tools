@@ -27,7 +27,9 @@ exploration in a Claude Design project instead of the studio. See
 | `implement-design`    | Implements the proposal in React, converging on screenshots and tests, then publishes to Chromatic.                                                                          |
 | `refresh-design`      | Re-captures the references that are behind their code, and adds screens.                                                                                                     |
 | `to-requirements`     | Writes the app's requirements from the designed pages, for the whole app and per page.                                                                                       |
+| `to-scenarios`        | Turns the core requirements into scenarios played on the designed pages, and flags contradictions (optional).                                                                |
 | `select-stack`        | Chooses the stack and skeleton with you, from the requirements, related repos and research.                                                                                  |
+| `export-design`       | Exports the designed pages and their scenarios as a static site to host for colleagues.                                                                                      |
 
 The shared contract every skill relies on — the manifest schema, the backends, the approval signal,
 and the token-reconciliation rules — lives in
@@ -102,8 +104,11 @@ optionally Chromatic. Then it captures every mapped component from Storybook int
 
 **Starting a new app from its design.** When the pages come before the code, run
 `/to-requirements`, then `/select-stack`. They write `design/requirements/` and `design/stack.md`,
-which the studio shows right of the palette. Then create the epics and tasks from the design and
-these files, with the tool you like.
+which the studio shows right of the palette. When your answers change something visible, `/to-requirements`
+offers to draw the changes as new versions, which you review one by one in the studio's Play. Between the two, `/to-scenarios` (optional) lets you play
+the core rules on the designed pages and flags what contradicts them. Then create the epics and tasks from the design and
+these files, with the tool you like. After a change, run them again: each handles only what changed since its last run
+(`design/sync.json`).
 
 **Exploring (step 2).** A page's proposal is a realistic HTML view, version **a**. Every way of
 exploring writes a new version next to it, so nothing is lost: compare them in the studio's page

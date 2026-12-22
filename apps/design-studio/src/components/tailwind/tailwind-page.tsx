@@ -248,22 +248,22 @@ function Classes({
       ? 'line'
       : 'fill'
   const any = preview.tokens
-    .map(
-      (t): Entry => ({ cls: `${util}-${ns}-${t.name}`, token: t.name, kind }),
-    )
+    .map((t): Entry => ({
+      cls: `${util}-${ns}-${t.name}`,
+      token: t.name,
+      kind,
+    }))
     .filter(hit)
 
   return (
     <div className="flex flex-col gap-12 p-6">
       {classes &&
         ROLES.map(([role, title, prefix, roleKind]) => {
-          const all = classes[role].map(
-            ([name, token]): Entry => ({
-              cls: prefix + name,
-              token,
-              kind: roleKind,
-            }),
-          )
+          const all = classes[role].map(([name, token]): Entry => ({
+            cls: prefix + name,
+            token,
+            kind: roleKind,
+          }))
           const shown = all.filter(hit)
           return (
             <Section

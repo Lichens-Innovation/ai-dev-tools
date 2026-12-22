@@ -18,6 +18,12 @@ It reads [`design/requirements/`](../to-requirements/README.md) and what the rep
 
 A choice that depends on an *(assumed)* value, such as a number of users, is made only once you confirm that value.
 
+The file stays short, because every task rereads it. Once each idea in the requirements' "Notes for the stack" is settled there, the skill removes that section from `global.md`.
+
 It installs and scaffolds nothing. In the local studio, the **Stack** icon in the sidebar (right of the palette) shows the file.
 
-Next: create the epics and tasks from the design, the requirements and the stack. Use the tool you like: the skill ends with a short brief to paste into it. The file format is in [`references/format.md`](./references/format.md).
+Next: create the epics and tasks from the design, the requirements and the stack. Use the tool you like: the skill ends with a short brief to paste into it.
+
+**After a change in the requirements**, run it again: it reviews only the decisions that the change affects, and its brief lists only what is new, changed or removed since your tasks were created. It asks whether you created them, and until you say yes it keeps those changes in the next brief ([how it knows](../to-requirements/references/changes.md)).
+
+ The file format is in [`references/format.md`](./references/format.md).

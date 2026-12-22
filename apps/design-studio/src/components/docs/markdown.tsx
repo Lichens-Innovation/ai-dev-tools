@@ -7,7 +7,7 @@ import { resolveDocLink } from '#/docs/doc-link'
 
 type Source = 'requirements' | 'stack'
 
-/** The visible text of rendered markdown: a heading's label in the navbar. */
+/** The visible text of rendered markdown: a heading's label in the section menu. */
 function textOf(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') return String(node)
   if (Array.isArray(node)) return node.map(textOf).join('')
@@ -52,7 +52,7 @@ function DocAnchor({
   )
 }
 
-/** A requirements or stack file. Its `##` headings become the navbar's sections. Raw HTML is not rendered. */
+/** A requirements or stack file. Its `##` headings become the page's section menu. Raw HTML is not rendered. */
 export function Markdown({ source, from }: { source: string; from: Source }) {
   return (
     <div className="prose max-w-none">

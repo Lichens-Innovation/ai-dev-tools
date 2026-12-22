@@ -1,13 +1,21 @@
-import { useNavigate, useRouter } from '@tanstack/react-router'
+import {
+  getRouteApi,
+  useLocation,
+  useNavigate,
+  useRouter,
+} from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { PageFrame } from '#/components/shell/page-frame'
-import type { PageRef } from '#/components/shell/page-frame'
 import { swapToken } from '#/inspector/inspect'
 import { NOTHING, useInspected } from '#/inspector/inspect-state'
 import type { Picked } from '#/inspector/pick'
 import { pushSelection } from '#/inspector/selection-client'
 import type { TraceRow } from '#/inspector/trace'
+import { isEmpty } from '#/palette/draft'
+import { usePalette } from '#/palette/palette-state'
 import { applySwap } from '#/proposal/swap'
+import { useReview } from '#/review/review-state'
+import { usePlay } from '#/scenario/use-play'
 import type { PageSummary } from '#/server/design-project'
 import {
   createPageProposal,
@@ -15,8 +23,16 @@ import {
   savePageProposal,
 } from '#/server/functions'
 import { onStudioMessage } from '#/studio-events'
+import { usePlayedVersions } from '#/studio/played-versions'
+import { versionsOf } from '#/studio/play-search'
+import type { PageRef } from '#/studio/render-path'
 import { useShell } from '#/studio/shell-state'
 import { PageBar, button } from './page-bar'
+import { PlayControls } from './play-controls'
+import { PlayTools } from './play-tools'
+import { CompareHeader } from './play-versions'
+
+const rootRoute = getRouteApi('__root__')
 
 /** One swap the user can take back: the page before it, and the hash the swap left (undo only applies on top of it). */
 interface Step {
@@ -33,11 +49,14 @@ export function HtmlView({
   summary,
   variant,
   version,
+  compare,
   source,
 }: {
   summary: PageSummary
   variant: 'reference' | 'proposal'
   version: string
+  /** The version to show next to this one in Play. */
+  compare: string | null
   source: { html: string; hash: string }
 }) {
   const router = useRouter()
@@ -58,6 +77,47 @@ export function HtmlView({
 
   const { interact } = useShell()
   const playing = interact === 'play'
+  const { pages, routes } = rootRoute.useLoaderData()
+  const openAt = useLocation({ select: (l) => l.hash })
+  const palette = usePalette()
+  const { remember, searchFor } = usePlayedVersions()
+  const choosable =
+    playing &&
+    editable &&
+    summary.kind === 'screen' &&
+    versionsOf(summary).length > 1
+  useEffect(() => {
+    if (choosable) remember(summary.name, { version, compare })
+  }, [choosable, summary.name, version, compare, remember])
+  const screens = pages.filter(
+    (p) => p.kind === 'screen' && (p.hasReference || p.hasProposal),
+  )
+  const {
+    scene,
+    note: linkNote,
+    follow,
+    playClick,
+    reportMissing,
+  } = usePlay({
+    page,
+    playing,
+    screens: screens.map((p) => p.name),
+    routes,
+    // A linked screen opens as its reference when that is what is being played.
+    open: (name, hash) =>
+      void navigate({
+        to: '/pages/$kind/$name',
+        params: { kind: 'screen', name },
+        search:
+          variant === 'reference' &&
+          screens.some((p) => p.name === name && p.hasReference)
+            ? { variant: 'reference' }
+            : searchFor(screens.find((p) => p.name === name)),
+        hash,
+      }),
+  })
+
+  const review = useReview()
 
   // In Play nothing is selected: not even the page is reported, so get_selection answers with nothing.
   useEffect(() => {
@@ -196,46 +256,78 @@ export function HtmlView({
 
   return (
     <div className="flex h-full flex-col">
-      <PageBar
-        summary={summary}
-        view={variant === 'reference' ? { variant } : { variant, version }}
-      >
-        <span className="text-xs text-(--ink-3)" aria-live="polite">
-          {busy ? 'Saving…' : (note ?? (editable ? null : 'Read only'))}
-        </span>
-        {editable && (
-          <button
-            type="button"
-            className={button}
-            title="Undo the last token swap (Ctrl+Z)"
-            disabled={!undo.length || busy}
-            onClick={() => void takeBack()}
-          >
-            Undo swap
-          </button>
-        )}
-        {!editable && !summary.hasProposal && (
-          <button
-            type="button"
-            className={button}
-            onClick={() => void createProposal()}
-          >
-            Create proposal
-          </button>
-        )}
-      </PageBar>
+      {!playing && (
+        <PageBar
+          summary={summary}
+          view={variant === 'reference' ? { variant } : { variant, version }}
+        >
+          <span className="text-xs text-(--ink-3)" aria-live="polite">
+            {busy ? 'Saving…' : (note ?? (editable ? null : 'Read only'))}
+          </span>
+          {editable && (
+            <button
+              type="button"
+              className={button}
+              title="Undo the last token swap (Ctrl+Z)"
+              disabled={!undo.length || busy}
+              onClick={() => void takeBack()}
+            >
+              Undo swap
+            </button>
+          )}
+          {!editable && !summary.hasProposal && (
+            <button
+              type="button"
+              className={button}
+              onClick={() => void createProposal()}
+            >
+              Create proposal
+            </button>
+          )}
+        </PageBar>
+      )}
       <div className="min-h-0 flex-1">
         <PageFrame
           page={page}
           variant={variant}
           version={version}
+          css={palette && !isEmpty(palette.draft) ? palette.preview.css : null}
           reselect={picked?.selector ?? null}
           onPick={(p) => {
             setPicked(p)
             pushSelection(selection, p)
           }}
+          onFollow={follow}
+          hash={openAt}
+          scene={scene}
+          onMissing={reportMissing}
+          onPlayClick={playClick}
+          focus={playing ? review.focus : null}
+          onUnfocused={review.reportUnfocused}
+          compare={
+            playing && compare
+              ? {
+                  version: compare,
+                  width: summary.width,
+                  header: (side) => (
+                    <CompareHeader
+                      summary={summary}
+                      shown={[version, compare]}
+                      side={side}
+                    />
+                  ),
+                }
+              : null
+          }
         />
       </div>
+      {playing && (
+        <PlayControls
+          note={linkNote}
+          covered={review.active}
+          tools={<PlayTools />}
+        />
+      )}
     </div>
   )
 }

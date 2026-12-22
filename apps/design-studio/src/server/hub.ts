@@ -10,6 +10,8 @@ export type OpenTarget =
 export type StudioMessage =
   | { type: 'change'; event: DesignEvent }
   | { type: 'open'; kind: PageKind; name: string; target: OpenTarget }
+  /** Show the design changes waiting for the user (`open_review`). */
+  | { type: 'review' }
 
 export function createHub() {
   const subscribers = new Set<(message: StudioMessage) => void>()

@@ -8,6 +8,7 @@ import { FOOTER_MIN, SIDEBAR_WIDTH, useShell } from '#/studio/shell-state'
 import type { FooterTab } from '#/studio/shell-state'
 import { Chevron } from './icons'
 import { InspectTab } from './inspect-tab'
+import { InteractToggle } from './interact-toggle'
 import { useInspected } from '#/inspector/inspect-state'
 
 const TAB_LABELS: [FooterTab, string, string][] = [
@@ -458,7 +459,13 @@ export function PaletteFooter() {
     playing && shell.footerTab === 'inspect' ? 'palette' : shell.footerTab
   const tabs = TAB_LABELS.filter(([id]) => !(playing && id === 'inspect'))
 
-  if (!pal) return null
+  // No palette, no footer: the switch alone, where the footer would have it.
+  if (!pal)
+    return (
+      <div className="fixed right-4 bottom-2 z-20 rounded-lg shadow-md">
+        <InteractToggle />
+      </div>
+    )
   const saving = pal.status.kind === 'saving'
 
   return (
@@ -544,6 +551,7 @@ export function PaletteFooter() {
         >
           {saving ? 'Saving…' : 'Save'}
         </button>
+        <InteractToggle />
       </div>
       <Message pal={pal} />
       {shell.footerOpen && (

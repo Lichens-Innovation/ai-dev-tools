@@ -1,6 +1,6 @@
 # Format of `design/stack.md`
 
-Plain GitHub markdown. The studio turns the `##` headings into shortcuts in its navbar, so keep them short; raw
+Plain GitHub markdown. The studio turns the `##` headings into the page's section menu, so keep them short; raw
 HTML is not shown. Link by relative path (`requirements/global.md`, `proposals/screens/home.html`). Cite the
 requirement ids (`APP-4`) instead of repeating the requirements. Leave out a section that would be empty.
 
@@ -17,8 +17,8 @@ requirement ids (`APP-4`) instead of repeating the requirements. Leave out a sec
 
 ## Decisions
 
-<One heading per decision that had a real alternative, hardest to reverse first. Obvious ones stay in the
-Summary.>
+<One heading per decision that had a real alternative, hardest to reverse first, one line per point. Obvious
+ones stay in the Summary.>
 
 ### <Decision, as a statement: "The API is a separate Node service">
 

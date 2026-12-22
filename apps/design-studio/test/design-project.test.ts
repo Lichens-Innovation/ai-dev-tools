@@ -325,10 +325,43 @@ describe('palette preview', () => {
   })
 })
 
+describe('name', () => {
+  const write = (file: string, content: string) =>
+    writeFile(path.join(root, file), content)
+
+  it('is null when nothing names the app', async () => {
+    expect(await project.name()).toBeNull()
+  })
+
+  it('is the manifest name, else the package name without its scope', async () => {
+    await write('package.json', '{ "name": "@acme/shop" }')
+    expect(await project.name()).toBe('shop')
+    await write('design.manifest.json', '{ "name": " Acme Shop " }')
+    expect(await project.name()).toBe('Acme Shop')
+  })
+
+  it('survives a broken manifest', async () => {
+    await write('package.json', '{ "name": "shop" }')
+    await write('design.manifest.json', '{')
+    expect(await project.name()).toBe('shop')
+  })
+})
+
 describe('docs', () => {
   it('has neither requirements nor a stack at first', async () => {
     expect(await project.docs.requirements()).toEqual([])
+    expect(await project.docs.routes()).toEqual([])
     expect(await project.docs.stack()).toBeNull()
+  })
+
+  it('reads the route of each screen from the global requirements', async () => {
+    const dir = path.join(root, 'design/requirements')
+    await mkdir(dir)
+    await writeFile(
+      path.join(dir, 'global.md'),
+      '| [Home](../proposals/screens/home.html) | `/` | The start |',
+    )
+    expect(await project.docs.routes()).toEqual([{ page: 'home', route: '/' }])
   })
 
   it('reads the requirements, the global file first, and the stack', async () => {
@@ -346,6 +379,52 @@ describe('docs', () => {
       { name: 'home', markdown: '# Home' },
     ])
     expect(await project.docs.stack()).toBe('# Stack')
+  })
+
+  it('reads the scenarios by name, a broken one with its error', async () => {
+    expect(await project.docs.scenarios()).toEqual([])
+    const dir = path.join(root, 'design/scenarios')
+    await mkdir(dir)
+    await writeFile(path.join(dir, 'b-broken.json'), '{')
+    await writeFile(path.join(dir, 'notes.md'), 'ignored')
+    await writeFile(
+      path.join(dir, 'a-alarm.json'),
+      JSON.stringify({ title: 'T', steps: [{ page: 'home', text: 'x' }] }),
+    )
+    expect(await project.docs.scenarios()).toMatchObject([
+      { name: 'a-alarm', scenario: { title: 'T' }, error: null },
+      { name: 'b-broken', scenario: null, error: expect.any(String) },
+    ])
+  })
+
+  it('reads the calm start apart from the scenarios', async () => {
+    expect(await project.docs.calmStart()).toEqual({ start: {}, error: null })
+    const dir = path.join(root, 'design/scenarios')
+    await mkdir(dir)
+    const start = { home: [{ select: '.alarms', text: '0' }] }
+    await writeFile(path.join(dir, '_start.json'), JSON.stringify(start))
+    expect(await project.docs.calmStart()).toEqual({ start, error: null })
+    expect(await project.docs.scenarios()).toEqual([])
+  })
+
+  it('emits when the calm start is written', async () => {
+    const events: DesignEvent[] = []
+    await mkdir(path.join(root, 'design/scenarios'))
+    project.watch((e) => events.push(e))
+    await project.watching()
+    await writeFile(path.join(root, 'design/scenarios/_start.json'), '{}')
+    await expect.poll(() => events.length, { timeout: 5000 }).toBe(1)
+    expect(events[0]).toMatchObject({ doc: 'scenario', name: '_start' })
+  })
+
+  it('emits when a scenario is written', async () => {
+    const events: DesignEvent[] = []
+    await mkdir(path.join(root, 'design/scenarios'))
+    project.watch((e) => events.push(e))
+    await project.watching()
+    await writeFile(path.join(root, 'design/scenarios/alarm.json'), '{}')
+    await expect.poll(() => events.length, { timeout: 5000 }).toBe(1)
+    expect(events[0]).toMatchObject({ doc: 'scenario', name: 'alarm' })
   })
 
   it('emits when a document is written or deleted', async () => {
@@ -367,6 +446,75 @@ describe('docs', () => {
     await rm(file)
     await expect.poll(() => events.length, { timeout: 5000 }).toBe(3)
     expect(events[2]).toMatchObject({ doc: 'stack', hash: null })
+  })
+})
+
+describe('review', () => {
+  const change = (id: string, more = {}) => ({
+    id,
+    title: 'A new dialog',
+    page: 'home',
+    version: 'a',
+    ...more,
+  })
+  const write = (items: unknown[]) =>
+    writeFile(
+      path.join(root, 'design/review.json'),
+      JSON.stringify({ items }, null, 2),
+    )
+
+  it('has nothing to review without a file', async () => {
+    expect(await project.review.read()).toEqual({ items: [], error: null })
+    await expect(project.review.check()).rejects.toMatchObject({
+      code: 'Invalid',
+    })
+  })
+
+  it('checks that each change has a page and a version to show', async () => {
+    await project.pages.createProposal(home)
+    await write([change('one')])
+    expect(await project.review.check()).toEqual({ items: 1 })
+    await write([
+      change('one', { version: 'b' }),
+      change('two', { page: 'gone' }),
+    ])
+    await expect(project.review.check()).rejects.toThrow(
+      /one: home has no version b; two: no screen "gone"/,
+    )
+  })
+
+  it('saves the parts of an answer one after the other, and tells the watchers', async () => {
+    await write([change('one'), change('two')])
+    const events: DesignEvent[] = []
+    project.watch((e) => events.push(e))
+    await project.watching()
+    await Promise.all([
+      project.review.answer('one', { comment: 'Shorter' }),
+      project.review.answer('one', { verdict: 'keep' }),
+    ])
+    expect((await project.review.read()).items).toMatchObject([
+      { id: 'one', answer: { verdict: 'keep', comment: 'Shorter' } },
+      { id: 'two' },
+    ])
+    await project.review.answer('one', { verdict: null })
+    expect((await project.review.read()).items[0].answer).toEqual({
+      verdict: null,
+      comment: 'Shorter',
+    })
+    await expect.poll(() => events.length, { timeout: 5000 }).toBeGreaterThan(0)
+    expect(events[0]).toMatchObject({ kind: 'doc', doc: 'review', name: null })
+  })
+
+  it('refuses an answer to an unknown change or a broken file', async () => {
+    await write([change('one')])
+    await expect(
+      project.review.answer('two', { verdict: 'keep' }),
+    ).rejects.toMatchObject({ code: 'NotFound' })
+    await writeFile(path.join(root, 'design/review.json'), '{')
+    await expect(
+      project.review.answer('one', { verdict: 'keep' }),
+    ).rejects.toMatchObject({ code: 'Invalid' })
+    expect(await text('design/review.json')).toBe('{')
   })
 })
 

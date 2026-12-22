@@ -53,7 +53,12 @@ async function readPalette() {
 
 export const getShell = createServerFn({ method: 'GET' }).handler(async () => ({
   root: getStudio().project.root,
+  name: await getStudio().project.name(),
   pages: await getStudio().project.pages.list(),
+  routes: await getStudio().project.docs.routes(),
+  scenarios: await getStudio().project.docs.scenarios(),
+  calmStart: await getStudio().project.docs.calmStart(),
+  review: await getStudio().project.review.read(),
   palette: await readPalette(),
 }))
 
@@ -64,6 +69,22 @@ export const getRequirements = createServerFn({ method: 'GET' }).handler(() =>
 export const getStack = createServerFn({ method: 'GET' }).handler(() =>
   getStudio().project.docs.stack(),
 )
+
+/** The user's answer to a design change of design/review.json. */
+export const answerReview = createServerFn({ method: 'POST' })
+  .validator(
+    z.object({
+      id: z.string(),
+      verdict: z.enum(['keep', 'drop']).nullable().optional(),
+      comment: z.string().max(5000).optional(),
+    }),
+  )
+  .handler(({ data: { id, ...answer } }) =>
+    attempt(async () => {
+      await getStudio().project.review.answer(id, answer)
+      return {}
+    }),
+  )
 
 export const getPalette = createServerFn({ method: 'GET' }).handler(() =>
   readPalette(),

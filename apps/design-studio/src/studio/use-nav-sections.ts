@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 import { BAR_HEIGHT, useShell } from './shell-state'
 import type { NavSection } from './shell-state'
 
@@ -8,7 +8,7 @@ interface Scope {
 }
 
 /**
- * Publishes to the navbar the elements marked data-nav-section="<label>" of a document (the studio's own or a
+ * Publishes to the section menu (SectionNav) the elements marked data-nav-section="<label>" of a document (the studio's own or a
  * rendered page's), kept in step with it, and the one whose top has scrolled under the navbar.
  */
 export function useNavSections(
@@ -17,7 +17,8 @@ export function useNavSections(
 ) {
   const { publishSections } = useShell()
 
-  useEffect(() => {
+  // Before paint, so the page does not shift when its menu appears.
+  useLayoutEffect(() => {
     const target = scope()
     if (!target) return
     const { document: doc, window: win } = target

@@ -64,6 +64,25 @@ export function StackIcon() {
   )
 }
 
+/** A magnifying lens: Inspect mode. */
+export function InspectIcon() {
+  return (
+    <svg {...stroke}>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-4-4" />
+    </svg>
+  )
+}
+
+/** Play mode. */
+export function PlayIcon() {
+  return (
+    <svg {...stroke}>
+      <path d="M7 4.5v15l12-7.5z" />
+    </svg>
+  )
+}
+
 /** Two panes: light and dark side by side. */
 export function SideBySideIcon() {
   return (

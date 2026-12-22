@@ -2,12 +2,15 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { HtmlView } from '#/components/page/html-view'
 import { WireframeWorkspace } from '#/components/page/wireframe-workspace'
 import { getPageSource, listPages } from '#/server/functions'
-import { BAR_HEIGHT } from '#/studio/shell-state'
+import { versionsOf } from '#/studio/play-search'
+import { BAR_HEIGHT, useShell } from '#/studio/shell-state'
 
 interface PageSearch {
   variant?: 'reference' | 'proposal' | 'wireframe'
   /** A proposal version: `a` (the proposal) or an alternate letter. */
   version?: string
+  /** Another version to show next to it in Play. */
+  compare?: string
   wireframe?: string
 }
 
@@ -20,6 +23,8 @@ export const Route = createFileRoute('/pages/$kind/$name')({
     }),
     ...(typeof search.version === 'string' &&
       /^[a-z]$/.test(search.version) && { version: search.version }),
+    ...(typeof search.compare === 'string' &&
+      /^[a-z]$/.test(search.compare) && { compare: search.compare }),
     ...(typeof search.wireframe === 'string' && {
       wireframe: search.wireframe,
     }),
@@ -54,11 +59,18 @@ export const Route = createFileRoute('/pages/$kind/$name')({
       summary.alternates.includes(deps.version)
         ? deps.version
         : 'a'
+    const compare =
+      variant === 'proposal' &&
+      deps.compare &&
+      deps.compare !== version &&
+      versionsOf(summary).includes(deps.compare)
+        ? deps.compare
+        : null
     try {
       const source = await getPageSource({
         data: { kind, name, variant, version },
       })
-      return { summary, view: { variant, version, source } as const }
+      return { summary, view: { variant, version, compare, source } as const }
     } catch {
       throw notFound()
     }
@@ -69,11 +81,16 @@ export const Route = createFileRoute('/pages/$kind/$name')({
 function PageView() {
   const { summary, view } = Route.useLoaderData()
   const key = `${summary.kind}/${summary.name}`
+  // In Play a rendered page takes the whole window: the root layout hides the bars.
+  const immersive =
+    useShell().interact === 'play' && view.variant !== 'wireframe'
 
   return (
     <div
       style={{
-        height: `calc(100vh - ${BAR_HEIGHT}px - var(--ds-footer-h, 0px))`,
+        height: immersive
+          ? 'calc(100vh - var(--ds-play-h, 0px))'
+          : `calc(100vh - ${BAR_HEIGHT}px - var(--ds-sections-h, 0px) - var(--ds-footer-h, 0px))`,
       }}
     >
       {view.variant === 'wireframe' ? (
@@ -88,6 +105,7 @@ function PageView() {
           summary={summary}
           variant={view.variant}
           version={view.version}
+          compare={view.compare}
           source={view.source}
         />
       )}

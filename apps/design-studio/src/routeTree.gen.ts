@@ -14,6 +14,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PaletteRouteImport } from './routes/palette'
 import { Route as RequirementsRouteImport } from './routes/requirements'
+import { Route as ReviewRouteImport } from './routes/review'
 import { Route as StackRouteImport } from './routes/stack'
 import { Route as TailwindRouteImport } from './routes/tailwind'
 import { Route as ApiRequestsRouteImport } from './routes/api.requests'
@@ -46,6 +47,11 @@ const PaletteRoute = PaletteRouteImport.update({
 const RequirementsRoute = RequirementsRouteImport.update({
   id: '/requirements',
   path: '/requirements',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StackRoute = StackRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/mcp': typeof McpRoute
   '/palette': typeof PaletteRoute
   '/requirements': typeof RequirementsRoute
+  '/review': typeof ReviewRoute
   '/stack': typeof StackRoute
   '/tailwind': typeof TailwindRoute
   '/api/requests': typeof ApiRequestsRouteWithChildren
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/mcp': typeof McpRoute
   '/palette': typeof PaletteRoute
   '/requirements': typeof RequirementsRoute
+  '/review': typeof ReviewRoute
   '/stack': typeof StackRoute
   '/tailwind': typeof TailwindRoute
   '/api/requests': typeof ApiRequestsRouteWithChildren
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/mcp': typeof McpRoute
   '/palette': typeof PaletteRoute
   '/requirements': typeof RequirementsRoute
+  '/review': typeof ReviewRoute
   '/stack': typeof StackRoute
   '/tailwind': typeof TailwindRoute
   '/api/requests': typeof ApiRequestsRouteWithChildren
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/palette'
     | '/requirements'
+    | '/review'
     | '/stack'
     | '/tailwind'
     | '/api/requests'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/palette'
     | '/requirements'
+    | '/review'
     | '/stack'
     | '/tailwind'
     | '/api/requests'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/mcp'
     | '/palette'
     | '/requirements'
+    | '/review'
     | '/stack'
     | '/tailwind'
     | '/api/requests'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   McpRoute: typeof McpRoute
   PaletteRoute: typeof PaletteRoute
   RequirementsRoute: typeof RequirementsRoute
+  ReviewRoute: typeof ReviewRoute
   StackRoute: typeof StackRoute
   TailwindRoute: typeof TailwindRoute
   ApiRequestsRoute: typeof ApiRequestsRouteWithChildren
@@ -233,6 +246,13 @@ declare module '@tanstack/react-router' {
       path: '/requirements'
       fullPath: '/requirements'
       preLoaderRoute: typeof RequirementsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stack': {
@@ -312,6 +332,7 @@ const rootRouteChildren: RootRouteChildren = {
   McpRoute: McpRoute,
   PaletteRoute: PaletteRoute,
   RequirementsRoute: RequirementsRoute,
+  ReviewRoute: ReviewRoute,
   StackRoute: StackRoute,
   TailwindRoute: TailwindRoute,
   ApiRequestsRoute: ApiRequestsRouteWithChildren,
