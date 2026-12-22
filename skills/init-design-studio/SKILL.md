@@ -53,6 +53,8 @@ this skill produces must satisfy the preconditions in §6.
      external account and token, and quota use). Without it, `implement-design` skips its publish
      step and contract §6's Chromatic precondition is waived. Skip the question when it is
      already installed.
+   - **App name** (local backend), when the manifest has no `name`: ask (`AskUserQuestion`) what to
+     call the app in the studio's navbar, offering the repo's name as is and written as a title.
 
 2. **Palette (sub-skill).** Invoke **`design-palette`** (steps 1–6 only: targets, inputs,
    generation, audit), passing the Tailwind choice. Result: the canonical inputs file plus
@@ -153,7 +155,7 @@ plugin's [`palette.ts`](${CLAUDE_SKILL_DIR}/../design-palette/scripts/palette.ts
    once it has a card, else `null`). With several Storybook targets, also write `storybooks`
    and each component's `storybook` key.
 
-   Write `backend` first (`"claude-design"` or `"local"`). For **local**, the rows keep their
+   Write `name` first (the answer from step 1b, when asked), then `backend` (`"claude-design"` or `"local"`). For **local**, the rows keep their
    meaning with local paths (contract §2, "The local backend's rows"): no `designProjectId`;
    `palette.designPath: null`, no `thumbnailPath`, `lastImplementedHash`: the SHA-256 of the inputs
    file; each component's `designPath: "design/components/<kebab-name>.html"` and `proposalPath:
