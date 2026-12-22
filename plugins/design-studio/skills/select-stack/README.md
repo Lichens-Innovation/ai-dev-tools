@@ -13,7 +13,10 @@ It reads [`design/requirements/`](../to-requirements/README.md) and what the rep
 - the skeleton: folder tree, where each page goes, which module talks to each external system;
 - data flow, conventions, environments;
 - the foundations to build before the pages, and a table showing what covers each global requirement;
+- what the features marked *(later)* would add, without choosing anything for them now;
 - the risks, with the spike that would settle each.
+
+A choice that depends on an *(assumed)* value, such as a number of users, is made only once you confirm that value.
 
 It installs and scaffolds nothing. In the local studio, the **Stack** icon in the sidebar (right of the palette) shows the file.
 

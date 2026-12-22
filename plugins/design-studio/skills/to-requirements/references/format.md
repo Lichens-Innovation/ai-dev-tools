@@ -10,7 +10,8 @@ id never changes and is never reused. One requirement per id: if half of it coul
 half, it is two.
 
 **Markers.** *(assumed)*: a default nobody confirmed, for a detail of something designed, never a new feature.
-*(later)*: wanted by the user or the designer, not in the first version. Open
+*(later)*: wanted by the user or the designer, not in the first version. One requirement of the global file says
+that nothing marked *(later)* is shown until it is built; do not repeat it per section or per page. Open
 questions have ids too (`APP-Q1`, `HOME-Q1`); a requirement or data row that depends on one cites it. Once
 answered, move the answer to where it belongs and delete the question.
 
@@ -40,7 +41,7 @@ Leave out a section that would be empty.
 
 <What every page has: navigation, account menu, panels, notifications, theme. Stated here only.>
 
-- **APP-2** …
+- **APP-2** What is marked *(later)* is not shown until it is built: no section, control, menu entry or link.
 
 ## Data and integrations
 
@@ -49,8 +50,8 @@ Leave out a section that would be empty.
 | System | What for | Read or write | Access | Exists today |
 | ------ | -------- | ------------- | ------ | ------------ |
 
-<What the app must remember itself, if anything: what and for how long. Changing it in the app is a feature: only if designed or asked for. No tables, fields or
-storage: those are the stack's.>
+<What the app must remember itself, if anything: what and for how long, not how it is stored. Changing it in
+the app is a feature: only if designed or asked for.>
 
 - **APP-3** Every deploy is remembered for 24 months, with who started it and its result.
 

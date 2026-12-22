@@ -46,6 +46,12 @@ page, control or capability that the requirements do not ask for is a question f
    rendering, separate API), language and runtime, where data lives, sign-in, integrations and jobs, hosting,
    then UI, data fetching, forms, charts, tests, tooling. Skip a decision no requirement needs: the
    simplest stack that covers the requirements wins, and "none" is a valid answer (no database, no store).
+   - **Choose for the first version only.** A requirement marked *(later)* forces no decision, no dependency and
+     no folder: it goes in the file's Later table, with what it would add then. It only breaks a tie: between two
+     options equal for the first version, take the one that does not block it.
+   - **A decision that rests on an *(assumed)* value** (a volume, a delay, how long something is kept): list the
+     value next to the decision and confirm it with the user in step 7 before settling. Then correct the
+     requirement and remove its marker.
 
 6. **Research the open ones.** For React libraries, use the `react-stack` skill when it is installed: its choices
    are the defaults. Search the web for the rest, and to confirm what memory cannot: current stable
@@ -64,7 +70,11 @@ page, control or capability that the requirements do not ask for is a question f
    file's Risks: do not present it as decided.
 
 8. **Write `design/stack.md`**, following [`format.md`](${CLAUDE_SKILL_DIR}/references/format.md), and check that:
-   - every Capabilities, Quality and Constraints entry of `global.md` is in the Coverage table;
+   - every Capabilities, Quality and Constraints entry of `global.md` is in the Coverage table, or in the Later
+     table when it is marked *(later)*;
+   - nothing in the Summary, Skeleton or Foundations serves only *(later)* requirements;
+   - no decision rests on a value still marked *(assumed)*, unless Risks says so;
+   - the ids it cites exist: `node "${CLAUDE_SKILL_DIR}/../to-requirements/scripts/check-ids.mjs" <repo root>`;
    - every note for the stack is taken up or turned down in a decision, and what **Needed elsewhere** blocks is in
      Risks or Foundations;
    - every page has a place in the skeleton, and every external system a single module that talks to it;
@@ -77,5 +87,5 @@ page, control or capability that the requirements do not ask for is a question f
    the user's choice (do not pick one for them). Give a brief they can paste into it:
 
    ```
-   Build the app: design in design/proposals/, requirements in design/requirements/, stack and skeleton in design/stack.md. Plan epics. The Foundations of the stack file belong to the first epic. Each task cites the requirement ids it covers and the design file of its page.
+   Build the app: design in design/proposals/, requirements in design/requirements/, stack and skeleton in design/stack.md. Plan epics. The Foundations of the stack file belong to the first epic. Leave out what is marked (later). Each task cites the requirement ids it covers and the design file of its page.
    ```

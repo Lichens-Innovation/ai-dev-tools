@@ -21,13 +21,21 @@ Writes only in `design/requirements/`, and no app code.
 **Requirement or stack?** Before writing a line, ask: would it still be true if the app were built with a
 completely different stack?
 
-- **Yes**: a requirement. An outside system the app exists to show or drive passes ("the alarms come from
-  CloudWatch"), and so does a rule behind a value, however technical.
-- **No**: a solution (a backend, a queue, a table and its fields, a cache, where a setting is stored, how calls are
-  made). Write the need behind it as the requirement ("the page compares the costs with a monthly budget"), and keep the
-  idea in **Notes for the stack**, where `/select-stack` weighs it. Only what the user, or a rule they must
-  follow, has already decided goes under Constraints, with who decided it.
+- **Yes**: a requirement. An outside system the app exists to show or drive passes, and so does a rule behind a
+  value, however technical.
+- **No**: a solution. Write the need behind it as the requirement, and keep the idea in **Notes for the stack**,
+  where `/select-stack` weighs it. Only what the user, or a rule they must follow, has already decided goes
+  under Constraints, with who decided it.
 - **Work in another repo or system** that the app depends on is neither: it goes under **Needed elsewhere**.
+
+| Met on the way | Requirement | The rest |
+| --- | --- | --- |
+| "The alarms come from CloudWatch" | as is: the app exists to show them | |
+| "Each documentation section is a Markdown file in this repo" | The team writes the documentation outside the app, one section at a time | Notes for the stack: one Markdown file per section |
+| "The budget is in a configuration file" | The page compares the costs with a monthly budget that the team provides | Notes for the stack: the configuration file |
+| "Suggestions have a stable key" | A suggestion generated again keeps the decision already made | Notes for the stack: the key |
+| "Costs are cached for 15 minutes, each call is billed" | The costs shown are at most a day old | Notes for the stack: a limit on the calls, because they are billed |
+| "The service must send a heartbeat every 5 minutes" | An instance is unreachable after 15 minutes without a heartbeat | Needed elsewhere: the service sends it every 5 minutes |
 
 **Never add a feature.** Everything a user can see or do in the app comes from the design, a designer's note or
 the user's own words. A page, control, field, filter, notification or permission that none of them mentions is
@@ -79,25 +87,46 @@ not a requirement, however useful, and *(assumed)* or *(later)* does not make it
    - what the app must remember and for how long;
    - each need without a designed screen or control: in the first version (then it should be designed),
      handled outside the app, or dropped;
-   - scale and compliance; what is out of scope for the first version.
+   - scale and compliance.
 
    Do not ask how to build it (hosting, architecture, storage, libraries): `/select-stack` does. If the user
-   brings it up, note it and move on. Do not ask what the design answers, nor small details with an obvious default: write the default and
-   mark it *(assumed)*. What the user cannot answer yet becomes an open question. Two or three rounds
-   at most.
+   brings it up, note it and move on. Do not ask what the design answers, nor small details with an obvious
+   default: write the default and mark it *(assumed)*. What the user cannot answer yet becomes an open
+   question. Two or three rounds at most.
 
-5. **Write the files**, following [`format.md`](${CLAUDE_SKILL_DIR}/references/format.md):
+5. **Agree on the first version** before writing anything. A design shows everything at once, including sections
+   whose data does not exist yet, and moving them to later afterwards means rewriting the files. Show one row
+   per section of each page, and per shared panel:
+
+   | Page | Section | Depends on | Ready? | Proposed |
+   | ---- | ------- | ---------- | ------ | -------- |
+   | Costs | By instance | cost data by account | yes | now |
+   | Costs | By product | a product tag on the resources | no, does not exist | later |
+
+   Propose *later* only for a reason in the row: its data does not exist and nobody is set to provide it, a
+   question the user could not answer blocks it, or it needs a page nobody designed. Everything else is *now*. Then ask about the sections proposed for later (`AskUserQuestion`,
+   each named in the question with what it waits for: now, later or dropped), and whether another one can wait.
+   The user decides:
+   - **now**: what it depends on and does not exist yet goes under Needed elsewhere;
+   - **later**: its requirements are written and marked *(later)*;
+   - **dropped**: one line under Out of scope, and one in the page's Differences from the design.
+
+   On an update, show only the sections that are new, changed or newly ready: the earlier choices stand.
+
+6. **Write the files**, following [`format.md`](${CLAUDE_SKILL_DIR}/references/format.md):
    `design/requirements/global.md`, and `design/requirements/<page>.md` per designed screen, with the
    screen's exact name. A component gets a file only when it is designed on its own and not covered by a
    screen.
 
-   **When files exist already**, update them: keep every id, keep what the user wrote by hand, give new
-   requirements the next free number and never reuse the number of a removed one. A requirement that fails
-   the test above keeps its id with the need behind it, and its solution moves to the notes; if no need is
-   left, remove it and say so in the report. A page whose design
-   is gone: ask before deleting its file.
+   **When files exist already**, update them: keep every id, keep what the user wrote by hand, and number new
+   requirements from the "Next free" line of the script in step 7, run before writing (it knows the removed ids
+   from the git history: their numbers are never reused). A requirement that fails the test above keeps its id
+   with the need behind it, and its solution moves to the notes; if no need is left, remove it and say so in
+   the report. A page whose design is gone: ask before deleting its file.
 
-6. **Check** before reporting:
+7. **Check** before reporting:
+   - the ids: `node "${CLAUDE_SKILL_DIR}/scripts/check-ids.mjs" <repo root>` finds the ones defined twice, in the
+     wrong file, or cited but not defined. Fix them and run it again;
    - each displayed value of each page is in its Data table, with a source or an open question;
    - each control and link has a requirement; each designer's note is accounted for;
    - the other way round, each thing a user can see or do in the requirements traces back to a designed element, a
@@ -108,7 +137,7 @@ not a requirement, however useful, and *(assumed)* or *(later)* does not make it
      and Notes for the stack;
    - no secret and no real personal data: `design/` is committed.
 
-7. **Report**: the files, the number of requirements per file, the assumptions worth a look, the
-   requirements that have no design yet, and the open questions, those that block the stack first. The studio shows the files under its **Requirements**
-   icon (local backend; an older studio needs `/open-design-studio rebuild`). Next step:
-   `/select-stack`, which the user runs once the blocking questions are answered.
+8. **Report**: the files, the number of requirements per file, what waits for later, the assumptions worth a
+   look, the requirements that have no design yet, and the open questions, those that block the stack first.
+   The studio shows the files under its **Requirements** icon (local backend; an older studio needs
+   `/open-design-studio rebuild`). Next step: `/select-stack`, which the user runs once the blocking questions are answered.

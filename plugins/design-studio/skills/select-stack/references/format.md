@@ -70,10 +70,18 @@ to tell that it is done. Not the pages themselves.>
 
 ## Coverage
 
-<Every Capabilities, Quality and Constraints entry of the global requirements.>
+<Every Capabilities, Quality and Constraints entry of the global requirements, except the ones marked
+*(later)*.>
 
 | Requirement | Covered by |
 | ----------- | ---------- |
+
+## Later
+
+<What is marked *(later)*, one line per feature: nothing here is chosen or built now.>
+
+| Feature | Requirements | What it would add |
+| ------- | ------------ | ----------------- |
 
 ## Risks
 
