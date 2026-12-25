@@ -408,7 +408,20 @@ const FAILURE_HINTS = [
       "it's their call.",
   },
   {
-    error: /command not found: (?:node|pnpm|npm|npx|yarn|bun|corepack)\b|\b(?:node|pnpm|npm|npx|yarn|bun|corepack): command not found/i,
+    // Corepack's pnpm and yarn are launchers: the real ones are in its cache under the home dir (measured on
+    // macOS: `EPERM: operation not permitted, opendir '<home>/.cache/node/corepack/v1/pnpm'`).
+    error:
+      /(?:EPERM|EACCES|EROFS|operation not permitted|permission denied|Read-only file system)[^\n]*\/node\/corepack\b|Failed to create cache directory[^\n]*corepack/i,
+    hint:
+      "The package manager is a Corepack launcher, and the sandbox blocks Corepack's cache, where the real one is " +
+      "stored. Don't retry. Tell the user the fix: add that folder ($COREPACK_HOME, by default ~/.cache/node/corepack) " +
+      "to sandbox.filesystem.allowRead, never allowWrite. If it is already there, the version pinned in package.json " +
+      "isn't downloaded yet: ask them to run corepack install in the project with !.",
+  },
+  {
+    // zsh on macOS says `operation not permitted: pnpm`; node_modules/.bin tools say `exec: node: not found`.
+    error:
+      /(?:command not found|operation not permitted): (?:node|pnpm|npm|npx|yarn|bun|corepack)(?![\w./-])|\b(?:node|pnpm|npm|npx|yarn|bun|corepack): command not found|\b(?:exec|env): (?:node|bun): (?:not found|No such file or directory|Operation not permitted)/i,
     hint:
       "The tool is installed under the home dir (nvm, fnm, volta, PNPM_HOME), which the sandbox can't read. Ask the user " +
       "for `command -v <tool>` (run with !) and to add its install dir to sandbox.filesystem.allowRead.",
