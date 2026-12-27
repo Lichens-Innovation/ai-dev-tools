@@ -30,6 +30,7 @@ Everything is installed per checkout; each has its own untracked `.claude/`. `.g
 
 - `.claude/hooks/guardrails.mjs`, from this skill's `scripts/guardrails.mjs`
 - `.claude/rules/guardrails.md`, from `assets/guardrails.md`: tells Claude how to work with the hook (loads every session)
+- `.claude/rules/guardrails-worktree-install.md`, from `assets/guardrails-worktree-install.md`: only with worktree installs on (step 2). Treat it as part of "the rule" everywhere below: compare, copy, exclude and `.worktreeinclude` it the same way
 - `.claude/settings.local.json`: permissions, optional sandbox, hook registration
 - shared `.git/info/exclude`: the hook and rule paths, and on Linux with the sandbox its mount stubs (step 7)
 - `<main>/.worktreeinclude`: the hook, the rule and `settings.local.json`
@@ -41,10 +42,10 @@ Everything is installed per checkout; each has its own untracked `.claude/`. `.g
    - settings have the hook entry (`PreToolUse` and `PostToolUseFailure`) with the same `command`, all 18 `deny` entries from step 5, `blockReadsOutsideWorkingDirectories`, and Claude's temp dir in `additionalDirectories`;
    - with the sandbox on: the sandbox entries step 5 would add for this machine (step 3's tool lookup), and `echo ok` runs (step 7);
    - with the sandbox on and a JS lockfile: `<pm> --version` (the lockfile's package manager) runs. If it fails, or `package.json` pins `packageManager` (also `devEngines.packageManager`) to a version other than the installed one while `registry.npmjs.org` isn't in `sandbox.network.allowedDomains`, that is a gap: the package manager downloads the pinned version and the sandbox blocks the registry (`GET https://registry.npmjs.org/<pm>: fetch failed`). Recommend allowing the registry (step 2's registry question, with this reason), or the user installing the pinned version, or running installs with `!`. An `EPERM` on a `node/corepack` path is another gap: Corepack's cache is missing from `allowRead` (step 3);
-   - with the sandbox on and `GUARDRAILS_PNPM_STORE` in the settings `env` block: what the worktree install needs (step 2) is still in place. Not set is a choice, not a gap: mention the option once if the project has a `pnpm-lock.yaml`;
+   - with the sandbox on and `GUARDRAILS_PNPM_STORE` in the settings `env` block: what the worktree install needs (step 2) is still in place, `.claude/rules/guardrails-worktree-install.md` included. Not set is a choice, not a gap (but offer to delete that rule file if it is there): mention the option once if the project has a `pnpm-lock.yaml`;
    - on Linux with the sandbox: every mount stub step 7 lists is in the shared exclude;
    - `git check-ignore -q` passes for the hook, the rule and `settings.local.json`;
-   - once, in the main checkout: `.worktreeinclude` lists all three.
+   - once, in the main checkout: `.worktreeinclude` lists all of them.
 
    **All in place** (every check above passes, the package manager one included): report the setup (roots from `additionalDirectories`, sandbox on/off, git hosting and `open` exclusions, hook up to date, which checkouts). Ask one question: keep it as is (recommended; stop, no tests), suggest allow rules only (step 2's allow-rules part, then merge the picks as in step 5; no other step), or reconfigure (step 2, current values as defaults). **Partial:** list the gaps and fill only those, current values as defaults. **None:** continue.
 
@@ -75,9 +76,9 @@ Everything is installed per checkout; each has its own untracked `.claude/`. `.g
      - **Corepack:** if `<pm>` resolves into `node_modules/corepack/`, it is only a launcher, and the real package manager is in Corepack's cache: `$COREPACK_HOME`, else `$XDG_CACHE_HOME/node/corepack`, else `~/.cache/node/corepack` (macOS too). Record that folder as well.
      - **Show** the user the recorded folders, with what each is for, and get a yes before step 5 writes them. Declined: skip them and say which tools won't run in the sandbox.
 
-4. **Copy** the hook to `.claude/hooks/guardrails.mjs` and the rule to `.claude/rules/guardrails.md` in each chosen checkout. If a copy exists and differs, show the diff and ask first. In an already sandboxed session, `cp` can't write `.claude/hooks` (Claude Code protects it): copy with Read + Write (the hook asks once) or ask the user to run `! cp`. Don't suggest making the path writable.
+4. **Copy** the hook to `.claude/hooks/guardrails.mjs` and the rule to `.claude/rules/guardrails.md` in each chosen checkout, plus `assets/guardrails-worktree-install.md` to `.claude/rules/` if worktree installs were picked (if they were turned off, delete that copy). If a copy exists and differs, show the diff and ask first. In an already sandboxed session, `cp` can't write `.claude/hooks` (Claude Code protects it): copy with Read + Write (the hook asks once) or ask the user to run `! cp`. Don't suggest making the path writable.
 
-   In a git repo, append both paths to `$(git rev-parse --git-common-dir)/info/exclude` unless listed. Then in each checkout run `git check-ignore -q` on them and on `.claude/settings.local.json`, and add any that isn't ignored. If a path is tracked (`git ls-files --error-unmatch`), ignoring it does nothing: ask whether to `git rm --cached` it.
+   In a git repo, append every copied path to `$(git rev-parse --git-common-dir)/info/exclude` unless listed. Then in each checkout run `git check-ignore -q` on them and on `.claude/settings.local.json`, and add any that isn't ignored. If a path is tracked (`git ls-files --error-unmatch`), ignoring it does nothing: ask whether to `git rm --cached` it.
 
 5. **Merge `.claude/settings.local.json`** in each chosen checkout (`{}` if absent). Never replace: keep other keys, append to arrays without duplicates, 2-space indentation.
 
@@ -146,7 +147,7 @@ Everything is installed per checkout; each has its own untracked `.claude/`. `.g
    - Skip a hook entry if that event already has one with the same `command`.
    - Once installed, the hook asks before edits to settings files and itself, so expect prompts on a re-run.
 
-6. **`.worktreeinclude`** in the main checkout root (gitignore syntax; Claude Code copies files that match it and are gitignored into new worktrees): append the three paths unless listed.
+6. **`.worktreeinclude`** in the main checkout root (gitignore syntax; Claude Code copies files that match it and are gitignored into new worktrees): append the hook, the rule (both files if installed) and `settings.local.json` unless listed.
    - If it doesn't exist, create it and add `.worktreeinclude` (unanchored: the hook reads a leading `/` as absolute) to the shared exclude.
    - If it is tracked, it is shared: show the lines and ask first. If declined, skip and say new worktrees won't get a copy.
 
