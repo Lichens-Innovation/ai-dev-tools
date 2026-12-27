@@ -1,12 +1,10 @@
 # ai-dev-tools
 
-Claude Code plugin marketplace (`.claude-plugin/marketplace.json`). Each plugin lives in `plugins/<name>/` with its own `.claude-plugin/plugin.json`, `README.md`, `skills/`, and sometimes `agents/`, `commands/`.
+Claude Code plugin marketplace. Each plugin is in `plugins/<name>/`.
 
-## Rules
-
-- **Bump the plugin version** in `plugins/<name>/.claude-plugin/plugin.json` for any change under `plugins/<name>/`, in the same PR (new skill: minor, fix or tweak: patch). Claude Code treats an unchanged version string as identical and skips the update, so installed copies never get the change. The version lives only in `plugin.json`, not in `marketplace.json`.
-- **Don't edit the root `skills/`, `agents/` or `rules/` copies.** The `sync-skills.yml` workflow rebuilds them from `plugins/*/skills|agents|rules` (`chore: sync skills, agents, and rules from plugins`). Edit the plugin source.
-- **Keep READMEs in step:** a new or renamed skill goes in `plugins/<name>/README.md` ("What's inside" and "Use it") and gets its own `skills/<skill>/README.md`.
-- **Commits** use conventional prefixes (`feat:`, `fix:`, `docs:`, `chore:`).
-- **Two open PRs on one plugin** both change the version line: after the first merges, rebase the other and pick the next version.
-- **Run the tests of what you change.** Hook scripts come with a test script next to them, e.g. `bash plugins/claude-tools/skills/setup-claude-guardrails/scripts/test-guardrails.sh` (always `bash`, never `sh`).
+- **Bump `version`** in `plugins/<name>/.claude-plugin/plugin.json` (only there) in any PR that changes the plugin: new skill minor, fix or tweak patch. Without it, installed copies never update. If another open PR on the plugin merges first, rebase and take the next version.
+- **Never edit the root `skills/`, `agents/`, `rules/`:** CI rebuilds them from `plugins/*/`.
+- **New or renamed skill:** update `plugins/<name>/README.md` ("What's inside", "Use it") and add `skills/<skill>/README.md`.
+- **Commit or push only when asked**, from a branch, never with secrets.
+- **Commits:** `feat:`, `fix:`, `docs:`, `chore:`.
+- **Run the tests of what you change:** hook scripts have a `test-*.sh` beside them; run it with `bash`, never `sh`.

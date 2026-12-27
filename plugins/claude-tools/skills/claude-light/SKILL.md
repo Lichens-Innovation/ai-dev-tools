@@ -16,7 +16,7 @@ Merge a light-mode config into `.claude/settings.local.json` (local and gitignor
 {
   "autoCompactWindow": 200000,
   "permissions": {
-    "deny": ["NotebookEdit", "DesignSync", "CronCreate", "CronDelete", "CronList", "EnterPlanMode", "ExitPlanMode", "PushNotification", "RemoteTrigger", "ReportFindings", "ScheduleWakeup"]
+    "deny": ["NotebookEdit", "DesignSync", "CronCreate", "CronDelete", "CronList", "EnterPlanMode", "ExitPlanMode", "PushNotification", "RemoteTrigger", "ReportFindings", "ScheduleWakeup", "ShareOnboardingGuide"]
   },
   "disableClaudeAiConnectors": true,
   "disableWorkflows": true,
@@ -31,6 +31,11 @@ Merge a light-mode config into `.claude/settings.local.json` (local and gitignor
 1. **Read** `.claude/settings.local.json` (missing = `{}`, first run). On a re-run, tell the user up front what is missing or out of date, or that it is already up to date. That includes `Skill(...)` deny entries to migrate (step 6).
 
 2. **Auto-compact.** Ask with `AskUserQuestion` whether to enable it. If yes, ask the window size, `200000` recommended. Accept `150k` or `150000` through "Other", and offer to keep any existing value. If no, leave the key as it is.
+
+   **Smaller session start.** In the same call, ask (`multiSelect`) which of these to apply. On a re-run, name the ones already on; unselecting one removes its keys.
+   - **No git context:** `"includeGitInstructions": false`. Drops the git status snapshot and the Bash tool's git section. Say that this also drops the built-in "commit or push only when asked" and "don't commit secrets" rules, so it suits projects whose `CLAUDE.md` or git skills cover them.
+   - **No attribution:** `"attribution": {"commit": "", "pr": ""}`. Say that commits and PRs lose the Claude lines.
+   - **No `ListAgents`:** add it to `deny`. Say that Claude can no longer list other sessions to message; not for projects that use Maestro epics.
 
 3. **Conflicts.** A conflict is an existing value that differs from the target:
    - `autoCompactWindow` set to a different number than the one chosen.
@@ -69,3 +74,5 @@ Merge a light-mode config into `.claude/settings.local.json` (local and gitignor
    - **Migrate** existing `Skill(...)` deny entries: offer to convert user and synced ones to `"off"` overrides. For plugin ones, say they save nothing and offer to disable the plugin. Apply only what the user accepts.
 
 7. **Record, then report.** Merge `"claude-light": "<version>"` (the `version` of `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`) into `.claude/claude-tools.json` (`{}` if absent, 2-space indentation) and add `.claude/claude-tools.json` to the shared `.git/info/exclude` unless listed; `/claude-tools-manager` reads it to spot outdated setups. Then report the path and what changed: auto-compact choice, keys added, overridden and kept, and step 6 changes (skills hidden, deny entries migrated, plugin skills still listed because their plugin was kept). Say if it was already up to date. Note that `deny`, `enabledPlugins` and `autoCompactWindow` take effect in the next session in this project.
+
+8. **Measure** (only if the user asks what a session start costs). Claude can't start `claude` in the sandbox: ask the user to run `bash ${CLAUDE_SKILL_DIR}/scripts/capture-prompt.sh` (give the resolved path) in a separate terminal from the project, then exit that session. Run `node ${CLAUDE_SKILL_DIR}/scripts/measure-prompt.mjs <printed directory>` and show the table. The capture holds their `CLAUDE.md` and email: offer to delete it.

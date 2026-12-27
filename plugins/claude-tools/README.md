@@ -15,7 +15,9 @@ belong to a specific stack (CI, React, etc.) but are broadly useful across proje
 - **claude-light** — applies a lightweight local Claude Code configuration
   (`.claude/settings.local.json`) that disables connectors, workflows, bundled skills,
   artifacts, and a set of noisy/expensive tools, and optionally enables auto-compact at a
-  chosen level (default 200k). Re-runnable: it lists every global plugin, skill, agent, MCP
+  chosen level (default 200k). It can also drop the git and attribution text
+  sent at session start, and measure what a session start costs.
+  Re-runnable: it lists every global plugin, skill, agent, MCP
   server and marketplace and offers to disable more of them for the project.
 - **setup-claude-guardrails** — installs native permission rules, an optional Bash sandbox, and a
   `PreToolUse` hook in the project's `.claude/` and its git worktrees (personal, untracked by git) that keep Claude
