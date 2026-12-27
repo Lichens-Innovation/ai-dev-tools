@@ -18,7 +18,7 @@ Install and update the five claude-tools project setups (`claude-light`, `setup-
 | 2 | `setup-claude-auto-lint-format` | a linter/formatter config or dependency exists (ruff, eslint, prettier, biome, ...) | `.claude/hooks/auto-lint-format.mjs` exists | `scripts/auto-lint-format.mjs` |
 | 3 | `setup-claude-just-usage` | a `justfile` (or `Justfile`, `.justfile`) at the root or below, outside `node_modules` | `.claude/hooks/use-just-commands.mjs` exists | `scripts/use-just-commands.mjs` |
 | 4 | `setup-communication-rules` | always | `communication.md` exists in `.claude/rules/` or `~/.claude/rules/` | `assets/communication.md` vs the installed rule |
-| 5 | `setup-claude-guardrails` | always | `.claude/hooks/guardrails.mjs` exists | `scripts/guardrails.mjs`, `assets/guardrails.md` vs `.claude/rules/guardrails.md` |
+| 5 | `setup-claude-guardrails` | always | `.claude/hooks/guardrails.mjs` exists | `scripts/guardrails.mjs`, `assets/guardrails.md` vs `.claude/rules/guardrails.md`; only if `.claude/settings.local.json` `env` sets `GUARDRAILS_PNPM_STORE`, also `assets/guardrails-worktree-install.md` vs its copy in `.claude/rules/` (missing = differs) |
 
 Why this order: auto-lint-format can add just recipes and then asks for a just-usage re-run, so it goes first. Guardrails goes last because its hook asks before every edit to settings and hook files, which would prompt through the others.
 
