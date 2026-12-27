@@ -8,8 +8,8 @@ belong to a specific stack (CI, React, etc.) but are broadly useful across proje
 - **claude-tools-manager** — sets up a project with the setups below: detects which are
   missing, outdated or worth re-running (installed scripts compared with the plugin's, plus the
   version each setup records in `.claude/claude-tools.json`), runs the chosen ones in order
-  (claude-light, auto-lint-format, just-usage, guardrails last; auto-lint-format and just-usage
-  can be installed committed or ignored/personal), then suggests other
+  (claude-light, auto-lint-format, just-usage, communication-rules, guardrails last;
+  auto-lint-format and just-usage can be installed committed or ignored/personal), then suggests other
   `lichens-ai-dev-tools` plugins that match the project's dependencies, with the `!` commands to
   install them.
 - **claude-light** — applies a lightweight local Claude Code configuration
@@ -33,6 +33,9 @@ belong to a specific stack (CI, React, etc.) but are broadly useful across proje
   biome, ...) and installs a `PostToolUse` hook that runs them on every file Claude or its subagents write
   or edit. Silent when the file is clean; only lint/format problems are sent back to Claude to fix.
   Optionally adds a rule so Claude doesn't run those tools itself.
+- **setup-communication-rules** — installs a short rule (under 600 bytes) that makes Claude reply in
+  plain language (ISO 24495-1:2023): answer first, simple and short, with an example when useful.
+  For all your projects, for you in this project, or for the whole team.
 - **fix-cve** — works through the weekly dependency report issue of a pnpm repo (security PRs the
   Claude CVE gate rejected, Renovate PRs waiting for you, pnpm overrides to remove, `pnpm audit`
   findings): fixes the easy items, recommends a decision for each of the others in one table
@@ -67,6 +70,7 @@ claude plugin install claude-tools@lichens-ai-dev-tools
 - `/setup-claude-guardrails` — install the scope and `.env` guardrails in the current project, pick allow rules for its verification commands, optionally let Claude install pnpm dependencies in linked worktrees (inside the sandbox), and optionally let an exact Electron launch command run outside the sandbox for GUI app testing.
 - `/setup-claude-just-usage` — make Claude use the repo's `just` recipes, per justfile level.
 - `/setup-claude-auto-lint-format` — lint and format every file Claude edits, reporting only problems.
+- `/setup-communication-rules` — make Claude answer simply and shortly, with examples.
 - `/fix-cve [report issue URL | secret scan findings]` — fix this week's dependency report on a branch and walk through the waiting Renovate PRs, deciding the hard items with you; or paste secret scan findings to check them and ignore the false positives.
 - `/setup-dependency-automation [repo path]` — make a repo handle Renovate PRs like ai-dev-tools: CVE gate, weekly report, auto-merge of routine updates.
 - `/super-help` — ask a question about the Claude Code AI Dev Tools ecosystem.

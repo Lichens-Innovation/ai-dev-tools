@@ -143,3 +143,6 @@ vite.config.ts.timestamp-*
 # Design studio: saved sign-in for screen captures, and Make real requests (local to the machine)
 .design-screens/
 design/requests/
+
+# misc
+INSTALLATION-LOCAL.md
