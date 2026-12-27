@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Claude Tools Manager
 
-Install and update the four claude-tools project setups (`claude-light`, `setup-claude-guardrails`, `setup-claude-just-usage`, `setup-claude-auto-lint-format`) in the current project, one after another, then suggest marketplace plugins that match the stack. This skill only orchestrates: each setup's real work is done by following its own `SKILL.md`.
+Install and update the five claude-tools project setups (`claude-light`, `setup-claude-guardrails`, `setup-claude-just-usage`, `setup-claude-auto-lint-format`, `setup-communication-rules`) in the current project, one after another, then suggest marketplace plugins that match the stack. This skill only orchestrates: each setup's real work is done by following its own `SKILL.md`.
 
 **The setup skills can't be called with the Skill tool**: they are `disable-model-invocation: true`. Run each one by reading `${CLAUDE_SKILL_DIR}/../<skill>/SKILL.md` with Read and following its workflow in this session, questions included. Never reimplement a step from memory.
 
@@ -17,9 +17,10 @@ Install and update the four claude-tools project setups (`claude-light`, `setup-
 | 1 | `claude-light` | always | `.claude/settings.local.json` `permissions.deny` holds `CronCreate` and `disableBundledSkills` is `true` | each `deny` entry and `disable*` key of its "Target configuration" block is present |
 | 2 | `setup-claude-auto-lint-format` | a linter/formatter config or dependency exists (ruff, eslint, prettier, biome, ...) | `.claude/hooks/auto-lint-format.mjs` exists | `scripts/auto-lint-format.mjs` |
 | 3 | `setup-claude-just-usage` | a `justfile` (or `Justfile`, `.justfile`) at the root or below, outside `node_modules` | `.claude/hooks/use-just-commands.mjs` exists | `scripts/use-just-commands.mjs` |
-| 4 | `setup-claude-guardrails` | always | `.claude/hooks/guardrails.mjs` exists | `scripts/guardrails.mjs`, `assets/guardrails.md` vs `.claude/rules/guardrails.md` |
+| 4 | `setup-communication-rules` | always | `communication.md` exists in `.claude/rules/` or `~/.claude/rules/` | `assets/communication.md` vs the installed rule |
+| 5 | `setup-claude-guardrails` | always | `.claude/hooks/guardrails.mjs` exists | `scripts/guardrails.mjs`, `assets/guardrails.md` vs `.claude/rules/guardrails.md` |
 
-Why this order: auto-lint-format can add just recipes and then asks for a just-usage re-run, so it goes first. Guardrails goes last because its hook asks before every edit to settings and hook files, which would prompt through the other three.
+Why this order: auto-lint-format can add just recipes and then asks for a just-usage re-run, so it goes first. Guardrails goes last because its hook asks before every edit to settings and hook files, which would prompt through the others.
 
 ## Workflow
 
@@ -37,11 +38,11 @@ Why this order: auto-lint-format can add just recipes and then asks for a just-u
    | re-run recommended | installed, files match, but its `claude-tools.json` version is older than the plugin's, or absent. Plugin versions are per plugin, so this means "may have changed", not "has changed" |
    | up to date | installed, files match, recorded version equals the plugin's |
 
-   A hook script that differs may hold the user's own edits: say so, and remember the setup skill shows the diff and asks before overwriting.
+   A hook script or rule that differs may hold the user's own edits: say so, and remember the setup skill shows the diff and asks before overwriting.
 
 4. **Ask** with one `AskUserQuestion` call:
-   - Setups (`multiSelect: true`): one option per missing, outdated or re-run-recommended setup, labelled with the skill and status, the description saying what it installs (one line from the skill's frontmatter). Pre-recommend missing and outdated ones. Everything up to date: say so and go to step 6.
-   - Only if `setup-claude-auto-lint-format` or `setup-claude-just-usage` is chosen: "Install them committed (shared with the team) or ignored (personal)?" `claude-light` and `setup-claude-guardrails` are always ignored, so they are not asked. Committed is the default for the two others and is recommended when the team uses the same linter or justfile; ignored suits a repo you don't own or a setup nobody else asked for. See "Ignored install" below.
+   - Setups (`multiSelect: true`): one option per missing, outdated or re-run-recommended setup, labelled with the skill and status, the description saying what it installs (one line from the skill's frontmatter). Pre-recommend missing and outdated ones. A question holds 4 options at most: with 5 setups, split them over two questions in the same call. Everything up to date: say so and go to step 6.
+   - Only if `setup-claude-auto-lint-format` or `setup-claude-just-usage` is chosen: "Install them committed (shared with the team) or ignored (personal)?" `claude-light` and `setup-claude-guardrails` are always ignored, so they are not asked; `setup-communication-rules` asks where to install itself. Committed is the default for auto-lint-format and just-usage and is recommended when the team uses the same linter or justfile; ignored suits a repo you don't own or a setup nobody else asked for. See "Ignored install" below.
 
 5. **Run the chosen setups in table order**, one at a time: Read its `SKILL.md`, follow it to its end (its own questions, writes, verification), applying "Ignored install" when chosen, then before the next one:
    - Record it: merge `"<skill>": "<plugin version>"` into `.claude/claude-tools.json` (2-space indentation). The setup skill normally does this as its last step; write it here if it didn't.
