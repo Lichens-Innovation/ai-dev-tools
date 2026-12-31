@@ -332,7 +332,7 @@ gr deny  Edit  '{"file_path":"'"$RW"'/x"}'
 gr deny  Bash  '{"command":"cat ~/.guardrails-test-ro/secret/key"}'
 gr deny  Read  '{"file_path":"'"$RO"'/secret/key"}'
 gr deny  Bash  '{"command":"ls ~/.guardrails-test-ro-sibling"}'
-# Task-worktree git grant (Maestro workers): own worktree admin dir, objects and own branch ref only.
+# Task-worktree git grant: own worktree admin dir, objects and own branch ref only.
 GM="~/.guardrails-test-main/.git"
 gr allow Bash  '{"command":"touch '"$GM"'/worktrees/task-1/index.lock"}'
 gr allow Bash  '{"command":"echo x > '"$GM"'/worktrees/task-1/HEAD"}'
