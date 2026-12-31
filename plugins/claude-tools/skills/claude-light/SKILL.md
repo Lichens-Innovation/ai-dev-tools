@@ -35,7 +35,7 @@ Merge a light-mode config into `.claude/settings.local.json` (local and gitignor
    **Smaller session start.** In the same call, ask (`multiSelect`) which of these to apply. On a re-run, name the ones already on; unselecting one removes its keys.
    - **No git context:** `"includeGitInstructions": false`. Drops the git status snapshot and the Bash tool's git section. Say that this also drops the built-in "commit or push only when asked" and "don't commit secrets" rules, so it suits projects whose `CLAUDE.md` or git skills cover them.
    - **No attribution:** `"attribution": {"commit": "", "pr": ""}`. Say that commits and PRs lose the Claude lines.
-   - **No `ListAgents`:** add it to `deny`. Say that Claude can no longer list other sessions to message; not for projects that use Maestro epics.
+   - **No `ListAgents`:** add it to `deny`. Say that Claude can no longer list other sessions to message; not for projects where sessions coordinate with each other.
 
 3. **Conflicts.** A conflict is an existing value that differs from the target:
    - `autoCompactWindow` set to a different number than the one chosen.

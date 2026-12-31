@@ -26,4 +26,4 @@ Install `${CLAUDE_SKILL_DIR}/assets/communication.md` as a rule. It loads every 
    ! mkdir -p ~/.claude/rules && cp <asset path> ~/.claude/rules/communication.md
    ```
 
-4. **Record, then report.** Merge `"setup-communication-rules": "<version>"` (the `version` of `${CLAUDE_SKILL_DIR}/../../.claude-plugin/plugin.json`) into `<root>/.claude/claude-tools.json` (`{}` if absent, 2-space indentation) and add `.claude/claude-tools.json` to the shared `.git/info/exclude` unless listed; `/claude-tools-manager` reads it to spot outdated setups. Outside a git repository, skip this. Then report the file written; it applies from the next session.
+4. **Report** the file written; it applies from the next session.
